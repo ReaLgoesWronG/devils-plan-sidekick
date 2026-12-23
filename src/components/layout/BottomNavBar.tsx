@@ -54,7 +54,7 @@ export function BottomNavBar({
 
   return (
     <div
-      className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-[430px] -translate-x-1/2 flex-col border-t border-white/12"
+      className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-[430px] -translate-x-1/2 flex-col border-t border-white/12 shadow-[0_-8px_24px_rgba(0,0,0,0.45)]"
       style={{ backgroundColor: theme.colors.bgNavBar }}
     >
       {/* Episode-Boundary Confirmation Strip */}

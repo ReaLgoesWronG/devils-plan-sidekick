@@ -43,8 +43,8 @@ export function ChapterBeatBar({
 
   return (
     <header
-      className="sticky top-0 z-30 border-b border-white/[0.08]"
-      style={{ backgroundColor: theme.colors.bgBase }}
+      className="sticky top-0 z-30 border-b border-white/[0.08] backdrop-blur-md"
+      style={{ backgroundColor: 'rgba(24, 24, 26, 0.9)' }}
     >
       {/* Product Identity + Signature 12-Player Survival Strip */}
       <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1">
