@@ -85,7 +85,7 @@ export function ChapterBeatBar({
         <button
           type="button"
           onClick={() => setRecapOpen((prev) => !prev)}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-xs font-medium text-[#edeae4]/90 transition-colors hover:bg-white/10 active:scale-[0.98]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3.5 text-[13px] font-medium text-[#edeae4]/90 transition-colors hover:bg-white/10 active:scale-[0.97]"
           aria-expanded={recapOpen}
         >
           <span>Recap</span>
@@ -101,7 +101,7 @@ export function ChapterBeatBar({
             <button
               type="button"
               onClick={() => onOpenRules(currentGame.id)}
-              className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold text-[#edeae4] transition-colors hover:brightness-110 active:scale-[0.98]"
+              className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold text-[#edeae4] transition-colors hover:brightness-110 active:scale-[0.97]"
               style={{
                 backgroundColor: 'rgba(125, 46, 175, 0.28)',
                 borderColor: 'rgba(156, 77, 204, 0.48)',
@@ -116,7 +116,7 @@ export function ChapterBeatBar({
             type="button"
             onClick={onOpenWatchParty}
             aria-label="Open Watch Party QR and Episode Jump"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 text-xs font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3.5 text-[13px] font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
           >
             <QrCode className="h-3.5 w-3.5" style={{ color: theme.colors.accentGold }} />
             <span>Sync</span>
@@ -125,7 +125,7 @@ export function ChapterBeatBar({
       </div>
 
       {recapOpen && (
-        <div className="animate-recap-in mx-3 mb-2.5 rounded-xl border border-white/10 bg-[#242428] px-3.5 py-2.5 text-xs leading-relaxed text-[#edeae4]/90">
+        <div className="animate-recap-in mx-3 mb-2.5 rounded-xl border border-white/10 bg-[#242428] px-4 py-3 text-[14px] leading-relaxed text-[#edeae4]/92">
           {currentBeat.recapSummary}
         </div>
       )}

@@ -24,7 +24,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ============ Motion & Tactile Polish ============ */
+/* ============ Motion & Tactile Polish (Tuned for Mobile Visibility) ============ */
 
 @keyframes sheet-backdrop-in {
   from {
@@ -36,11 +36,18 @@
 }
 
 @keyframes sheet-slide-up {
-  from {
-    opacity: 0.4;
-    transform: translateY(28px);
+  0% {
+    opacity: 0.25;
+    transform: translateY(100%);
   }
-  to {
+  72% {
+    opacity: 1;
+    transform: translateY(-8px);
+  }
+  88% {
+    transform: translateY(3px);
+  }
+  100% {
     opacity: 1;
     transform: translateY(0);
   }
@@ -49,7 +56,7 @@
 @keyframes tab-fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -58,24 +65,34 @@
 }
 
 @keyframes recap-reveal {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-8px) scale(0.98);
   }
-  to {
+  70% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(2px) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes piece-pulse-gain {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(93, 197, 67, 0.65);
+    box-shadow: 0 0 0 0 rgba(93, 197, 67, 0.85);
+    background-color: rgba(93, 197, 67, 0.35);
   }
-  40% {
-    transform: scale(1.12);
-    box-shadow: 0 0 0 6px rgba(93, 197, 67, 0.2);
+  35% {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 9px rgba(93, 197, 67, 0.22);
+    background-color: rgba(93, 197, 67, 0.28);
+  }
+  70% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 12px rgba(93, 197, 67, 0);
   }
   100% {
     transform: scale(1);
@@ -86,11 +103,17 @@
 @keyframes piece-pulse-loss {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(255, 117, 132, 0.65);
+    box-shadow: 0 0 0 0 rgba(255, 117, 132, 0.85);
+    background-color: rgba(255, 117, 132, 0.35);
   }
-  40% {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 6px rgba(255, 117, 132, 0.2);
+  35% {
+    transform: scale(1.18);
+    box-shadow: 0 0 0 9px rgba(255, 117, 132, 0.22);
+    background-color: rgba(255, 117, 132, 0.25);
+  }
+  70% {
+    transform: scale(0.97);
+    box-shadow: 0 0 0 12px rgba(255, 117, 132, 0);
   }
   100% {
     transform: scale(1);
@@ -104,7 +127,11 @@
     color: #edeae4;
   }
   35% {
-    transform: scale(1.05);
+    transform: scale(1.09);
+    color: #f2d7a1;
+  }
+  70% {
+    transform: scale(0.99);
     color: #f2d7a1;
   }
   100% {
@@ -114,31 +141,31 @@
 }
 
 .animate-sheet-backdrop {
-  animation: sheet-backdrop-in 180ms ease-out both;
+  animation: sheet-backdrop-in 260ms ease-out both;
 }
 
 .animate-sheet-up {
-  animation: sheet-slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sheet-slide-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-tab-in {
-  animation: tab-fade-in 160ms ease-out both;
+  animation: tab-fade-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-recap-in {
-  animation: recap-reveal 160ms ease-out both;
+  animation: recap-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-piece-gain {
-  animation: piece-pulse-gain 650ms ease-out both;
+  animation: piece-pulse-gain 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-piece-loss {
-  animation: piece-pulse-loss 650ms ease-out both;
+  animation: piece-pulse-loss 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-pot-gold {
-  animation: pot-pulse-gold 750ms ease-out both;
+  animation: pot-pulse-gold 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Tactile diagonal gold sheen for touch press (:active) and desktop hover (:hover) */
@@ -155,25 +182,25 @@
   pointer-events: none;
   background: linear-gradient(
     115deg,
-    transparent 20%,
-    rgba(242, 215, 161, 0.11) 48%,
-    rgba(242, 215, 161, 0.04) 55%,
-    transparent 78%
+    transparent 15%,
+    rgba(242, 215, 161, 0.24) 46%,
+    rgba(242, 215, 161, 0.08) 56%,
+    transparent 82%
   );
-  transform: translateX(-115%);
+  transform: translateX(-120%);
   opacity: 0;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease-out;
 }
 
 .card-sheen:hover::after {
-  transform: translateX(115%);
+  transform: translateX(120%);
   opacity: 1;
 }
 
 .card-sheen:active::after {
-  transform: translateX(10%);
+  transform: translateX(15%);
   opacity: 1;
-  transition: transform 140ms ease-out, opacity 100ms ease-out;
+  transition: transform 180ms ease-out, opacity 120ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

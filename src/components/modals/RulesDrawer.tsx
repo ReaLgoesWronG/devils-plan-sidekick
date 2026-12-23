@@ -69,7 +69,7 @@ export function RulesDrawer({
               </div>
               <h2
                 id="rules-drawer-title"
-                className="mt-1 font-serif-display text-xl font-semibold text-[#edeae4]"
+                className="mt-1 font-serif-display text-2xl font-semibold text-[#edeae4]"
               >
                 {game.title}
               </h2>
@@ -110,7 +110,7 @@ export function RulesDrawer({
                     aria-controls="rules-tabpanel"
                     tabIndex={active ? 0 : -1}
                     onClick={() => handleModeChange(mode)}
-                    className="min-h-[44px] rounded-lg text-xs font-semibold transition"
+                    className="min-h-[44px] rounded-lg text-sm font-semibold transition"
                     style={{
                       backgroundColor: active ? theme.colors.accentGoldStrong : 'transparent',
                       color: active ? '#18181a' : 'rgba(237,234,228,0.75)',
@@ -130,22 +130,22 @@ export function RulesDrawer({
             aria-labelledby={`rules-tab-${rulesDepthMode}`}
             className="overflow-y-auto px-4 py-4 pb-8 space-y-4"
           >
-            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5">
-              <p className="mb-1 text-[11px] font-semibold tracking-wider text-white/60 uppercase">
+            <div className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <p className="mb-1.5 text-xs font-semibold text-white/60">
                 Objective
               </p>
-              <p className="text-sm leading-relaxed text-[#edeae4]">{game.tldr}</p>
+              <p className="text-[15px] leading-relaxed text-[#edeae4]">{game.tldr}</p>
             </div>
 
             <div>
-              <p className="mb-2 text-[11px] font-semibold tracking-wider text-white/60 uppercase">
+              <p className="mb-2 text-xs font-semibold text-white/60">
                 Stakes
               </p>
               <div className="flex flex-wrap gap-2">
                 {game.stakes.map((stake) => (
                   <span
                     key={stake.label}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium ${TONE_STYLES[stake.tone]}`}
+                    className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium ${TONE_STYLES[stake.tone]}`}
                   >
                     {stake.label}
                   </span>
@@ -155,7 +155,7 @@ export function RulesDrawer({
 
             {game.mechanics.length > 0 && (
               <div>
-                <p className="mb-2 text-[11px] font-semibold tracking-wider text-white/60 uppercase">
+                <p className="mb-2 text-xs font-semibold text-white/60">
                   Key Mechanics (Tap to inspect)
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -167,7 +167,7 @@ export function RulesDrawer({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => setSelectedChipId(chip.id)}
-                        className={`min-h-[44px] rounded-xl border px-3.5 text-xs font-semibold transition ${
+                        className={`min-h-[44px] rounded-xl border px-4 text-sm font-semibold transition ${
                           selected
                             ? TONE_STYLES[chip.badgeTone]
                             : 'border-white/10 bg-white/[0.04] text-[#edeae4]/80 hover:bg-white/10'
@@ -179,7 +179,7 @@ export function RulesDrawer({
                   })}
                 </div>
                 {activeChip && (
-                  <div className="mt-2.5 rounded-xl border border-white/10 bg-[#161618] p-3.5 text-xs leading-relaxed text-[#edeae4]/90">
+                  <div className="mt-3 rounded-xl border border-white/10 bg-[#161618] p-4 text-[14px] leading-relaxed text-[#edeae4]/92">
                     <span className="font-semibold text-[#edeae4]">{activeChip.label}: </span>
                     {activeChip.summary}
                   </div>
@@ -188,19 +188,19 @@ export function RulesDrawer({
             )}
 
             {rulesDepthMode === 'full' && (
-              <div ref={fullRulesRef} className="space-y-3 pt-1">
+              <div ref={fullRulesRef} className="space-y-3.5 pt-1">
                 {game.fullRulesSections.map((section) => (
                   <div
                     key={section.heading}
-                    className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5"
+                    className="rounded-xl border border-white/10 bg-white/[0.03] p-4"
                   >
                     <h3
-                      className="mb-1.5 font-serif-display text-sm font-semibold"
+                      className="mb-2 font-serif-display text-base font-semibold"
                       style={{ color: theme.colors.accentGold }}
                     >
                       {section.heading}
                     </h3>
-                    <p className="text-xs leading-relaxed text-[#edeae4]/88">{section.body}</p>
+                    <p className="text-[14.5px] leading-relaxed text-[#edeae4]/90">{section.body}</p>
                   </div>
                 ))}
               </div>

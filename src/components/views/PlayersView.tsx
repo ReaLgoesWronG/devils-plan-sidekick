@@ -66,7 +66,7 @@ export function PlayersView({
               key={player.id}
               type="button"
               onClick={() => onSelectPlayer(entry)}
-              className="card-sheen group flex min-h-[113px] w-full items-center gap-5 rounded-[10px] border border-white/[0.06] p-4 text-left transition-transform duration-150 active:scale-[0.985] hover:border-white/15"
+              className="card-sheen group flex min-h-[116px] w-full items-center gap-4 rounded-[10px] border border-white/[0.06] p-4 text-left transition-transform duration-150 active:scale-[0.975] hover:border-white/15"
               style={{
                 backgroundColor: isEliminated
                   ? theme.colors.bgSurfaceEliminated
@@ -78,7 +78,7 @@ export function PlayersView({
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-serif-display text-[13px] leading-tight text-white/75">
+                    <p className="font-serif-display text-[14px] leading-tight text-white/75">
                       ({player.phoneticGuide})
                     </p>
                     <div className="flex flex-wrap items-baseline gap-x-2 text-[22px] leading-tight">
@@ -152,7 +152,7 @@ export function PlayersView({
                 </div>
 
                 <p
-                  className={`text-[12px] leading-snug ${
+                  className={`text-[13.5px] leading-snug ${
                     isEliminated ? 'text-white/60' : 'text-[#edeae4]/85'
                   }`}
                 >

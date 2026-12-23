@@ -165,9 +165,9 @@ function renderBeatCard(
           )}
         </div>
 
-        <div className="rounded-xl bg-black/25 px-3.5 py-3 text-center">
-          <p className="text-xs font-semibold text-[#f2d7a1]">Match In Progress — Spoiler-Safe</p>
-          <p className="mt-1 text-xs leading-relaxed text-white/70">
+        <div className="rounded-xl bg-black/25 px-4 py-3.5 text-center">
+          <p className="text-sm font-semibold text-[#f2d7a1]">Match In Progress — Spoiler-Safe</p>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-white/75">
             Outcomes and Piece changes stay hidden while you watch. Tap <strong>Next (&gt;)</strong>{' '}
             once the game finishes to reveal results.
           </p>
@@ -421,11 +421,11 @@ function EventRows({
   if (event.type === 'prize_match') {
     const added = event.prizePotDelta ?? 0;
     return (
-      <div className="rounded-xl bg-black/25 px-3 py-2 text-center">
-        <p className="text-xs text-[#edeae4]/90">{event.detail}</p>
+      <div className="rounded-xl bg-black/25 px-3.5 py-2.5 text-center">
+        <p className="text-[13.5px] leading-snug text-[#edeae4]/90">{event.detail}</p>
         {added > 0 && (
           <p
-            className="mt-1 font-num text-base font-semibold"
+            className="mt-1 font-num text-lg font-semibold"
             style={{ color: theme.colors.statusGain }}
           >
             +{formatCurrency(added, theme)}
@@ -459,11 +459,11 @@ function EventRows({
             >
               <PlayerAvatar player={player} size="sm" isEliminated />
               <div className="flex flex-col leading-tight">
-                <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
+                <span className="font-serif-display text-[15px] font-semibold text-[#edeae4]">
                   {player.shortName}
                 </span>
                 <span
-                  className="text-[12px] font-medium"
+                  className="text-[13px] font-medium"
                   style={{ color: theme.colors.statusEliminated }}
                 >
                   {event.label}
@@ -483,10 +483,10 @@ function EventRows({
             >
               <PlayerAvatar player={player} size="sm" />
               <div className="flex flex-col leading-tight">
-                <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
+                <span className="font-serif-display text-[15px] font-semibold text-[#edeae4]">
                   {player.shortName}
                 </span>
-                <span className="text-[12px] text-[#edeae4]/85">{event.label}</span>
+                <span className="text-[13px] text-[#edeae4]/85">{event.label}</span>
               </div>
             </button>
           );
@@ -502,10 +502,10 @@ function EventRows({
             >
               <PlayerAvatar player={player} size="sm" />
               <div className="flex flex-col leading-tight">
-                <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
+                <span className="font-serif-display text-[15px] font-semibold text-[#edeae4]">
                   {player.shortName}
                 </span>
-                <div className="flex items-center gap-1.5 text-[12px] text-[#edeae4]/90">
+                <div className="flex items-center gap-1.5 text-[13px] text-[#edeae4]/90">
                   <span>spends</span>
                   <span className="inline-flex items-center gap-1">
                     <PieceDiamondIcon className="h-3.5 w-3.5" />
@@ -531,10 +531,10 @@ function EventRows({
           >
             <PlayerAvatar player={player} size="sm" />
             <div className="flex flex-col leading-tight">
-              <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
+              <span className="font-serif-display text-[15px] font-semibold text-[#edeae4]">
                 {player.shortName}
               </span>
-              <div className="flex items-center gap-1.5 text-[12px]">
+              <div className="flex items-center gap-1.5 text-[13px]">
                 <span style={{ color: isGain ? theme.colors.statusGain : theme.colors.statusLoss }}>
                   {isGain ? 'gains' : 'loses'}
                 </span>
