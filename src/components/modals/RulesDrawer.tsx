@@ -14,7 +14,7 @@ interface RulesDrawerProps {
 const TONE_STYLES: Record<'gold' | 'crimson' | 'purple' | 'neutral', string> = {
   gold: 'bg-[#ebb74e]/15 text-[#f2d7a1] border-[#ebb74e]/40',
   crimson: 'bg-[#440e14]/85 text-[#ff7584] border-[#ff7584]/40',
-  purple: 'bg-[#7d2eaf]/25 text-[#d8b4fe] border-[#a855f7]/40',
+  purple: 'bg-[#7d2eaf]/25 text-[#dec2f5] border-[#9c4dcc]/45', /* taste-skill-ignore: show brand plum */
   neutral: 'bg-white/10 text-[#edeae4] border-white/15',
 };
 
@@ -110,7 +110,7 @@ export function RulesDrawer({
                     aria-controls="rules-tabpanel"
                     tabIndex={active ? 0 : -1}
                     onClick={() => handleModeChange(mode)}
-                    className="min-h-[44px] rounded-lg text-xs font-semibold tracking-wide uppercase transition"
+                    className="min-h-[44px] rounded-lg text-xs font-semibold transition"
                     style={{
                       backgroundColor: active ? theme.colors.accentGoldStrong : 'transparent',
                       color: active ? '#18181a' : 'rgba(237,234,228,0.75)',

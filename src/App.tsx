@@ -97,7 +97,7 @@ export function App() {
   return (
     <div className="min-h-dvh w-full bg-[#111113]">
       <div
-        className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col shadow-2xl shadow-black/60"
+        className="relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col border-x border-white/[0.06]"
         style={{ backgroundColor: theme.colors.bgBase }}
       >
         <h1 className="sr-only">
@@ -108,6 +108,7 @@ export function App() {
           theme={theme}
           currentBeat={gameState.currentBeat}
           selectedBeatIndex={gameState.selectedBeatIndex}
+          players={gameState.players}
           currentGame={currentBeatGame}
           onOpenRules={(gameId) => setActiveRulesGameId(gameId)}
           onOpenWatchParty={() => setSyncModalOpen(true)}

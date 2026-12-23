@@ -1,24 +1,33 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, QrCode } from 'lucide-react';
-import type { EpisodeBeat, GameExplainer, ShowTheme } from '../../types/models';
+import type {
+  DerivedPlayerState,
+  EpisodeBeat,
+  GameExplainer,
+  ShowTheme,
+} from '../../types/models';
+import { PieceDiamondIcon } from '../icons/CustomIcons';
 
 interface ChapterBeatBarProps {
   theme: ShowTheme;
   currentBeat: EpisodeBeat;
   selectedBeatIndex: number;
+  players: DerivedPlayerState[];
   currentGame?: GameExplainer;
   onOpenRules: (gameId: string) => void;
   onOpenWatchParty: () => void;
 }
 
 /**
- * Slim top context strip:
- * Beat Recap (left) | Contextual Game Rules pill | Single Watch Party / Episode Jump button (right).
+ * Top show identity & context strip:
+ * Row 1: Devil's Plan emblem + title mark (left) | 12-Player Survival Strip (right)
+ * Row 2: Recap toggle (left) | Contextual Game Rules pill + single Sync/QR button (right)
  */
 export function ChapterBeatBar({
   theme,
   currentBeat,
   selectedBeatIndex,
+  players,
   currentGame,
   onOpenRules,
   onOpenWatchParty,
@@ -30,16 +39,53 @@ export function ChapterBeatBar({
     setRecapOpen(false);
   }, [selectedBeatIndex]);
 
+  const activeCount = players.filter((p) => !p.isEliminated).length;
+
   return (
     <header
-      className="sticky top-0 z-30 border-b border-white/[0.08] backdrop-blur-md"
-      style={{ backgroundColor: 'rgba(24, 24, 26, 0.94)' }}
+      className="sticky top-0 z-30 border-b border-white/[0.08]"
+      style={{ backgroundColor: theme.colors.bgBase }}
     >
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5">
+      {/* Product Identity + Signature 12-Player Survival Strip */}
+      <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <PieceDiamondIcon className="h-4 w-4 shrink-0" />
+          <span className="font-serif-display truncate text-[15px] font-semibold tracking-tight text-[#edeae4]">
+            {theme.showTitle}
+          </span>
+          <span className="rounded bg-white/[0.07] px-1.5 py-0.5 text-[11px] font-medium text-white/65">
+            S1
+          </span>
+        </div>
+
+        {/* 12-pip survival strip: gold = in play, warm white = prison, dim = eliminated */}
+        <div
+          className="flex shrink-0 items-center gap-1"
+          aria-label={`${activeCount} of ${players.length} players remaining`}
+          title={`${activeCount} of ${players.length} players remaining`}
+        >
+          {players.map(({ player, isEliminated, inPrison }) => (
+            <span
+              key={player.id}
+              className="h-2.5 w-1.5 rounded-[2px] transition-colors"
+              style={{
+                backgroundColor: isEliminated
+                  ? 'rgba(255, 255, 255, 0.14)'
+                  : inPrison
+                  ? '#edeae4'
+                  : theme.colors.accentGoldStrong,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Compact Utility Row */}
+      <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-2">
         <button
           type="button"
           onClick={() => setRecapOpen((prev) => !prev)}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-xs font-medium text-[#edeae4]/90 transition hover:bg-white/10 active:scale-[0.98]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-xs font-medium text-[#edeae4]/90 transition-colors hover:bg-white/10 active:scale-[0.98]"
           aria-expanded={recapOpen}
         >
           <span>Recap</span>
@@ -55,13 +101,13 @@ export function ChapterBeatBar({
             <button
               type="button"
               onClick={() => onOpenRules(currentGame.id)}
-              className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold text-[#edeae4] transition hover:brightness-110 active:scale-[0.98]"
+              className="inline-flex min-h-[44px] min-w-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold text-[#edeae4] transition-colors hover:brightness-110 active:scale-[0.98]"
               style={{
                 backgroundColor: 'rgba(125, 46, 175, 0.28)',
-                borderColor: 'rgba(168, 85, 247, 0.45)',
+                borderColor: 'rgba(156, 77, 204, 0.48)',
               }}
             >
-              <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#d8b4fe]" />
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-[#dec2f5]" />
               <span className="truncate">Rules: {currentGame.title}</span>
             </button>
           )}
@@ -70,7 +116,7 @@ export function ChapterBeatBar({
             type="button"
             onClick={onOpenWatchParty}
             aria-label="Open Watch Party QR and Episode Jump"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 text-xs font-semibold text-[#edeae4] transition hover:bg-white/10 active:scale-95"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 text-xs font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
           >
             <QrCode className="h-3.5 w-3.5" style={{ color: theme.colors.accentGold }} />
             <span>Sync</span>

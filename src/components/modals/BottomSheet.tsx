@@ -81,7 +81,7 @@ export function BottomSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}

@@ -78,7 +78,7 @@ export function BeatPickerSheet({
         {byDay.map((group) => (
           <div key={group.dayNumber} className="mb-4 last:mb-0">
             <p
-              className="mb-1.5 px-2 text-xs font-semibold tracking-wider uppercase"
+              className="mb-1.5 px-2 text-xs font-semibold"
               style={{ color: theme.colors.accentGold }}
             >
               Day {group.dayNumber}

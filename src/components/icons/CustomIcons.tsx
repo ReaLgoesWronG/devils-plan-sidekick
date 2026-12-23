@@ -57,7 +57,7 @@ export function PlayersNavIcon({ className = 'w-6 h-6', active = false }: IconPr
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <polygon
         points="12,1.5 16.5,6 12,10.5 7.5,6"
-        fill={active ? '#A855F7' : '#D2D2D2'}
+        fill={active ? '#9C4DCC' : '#D2D2D2'} /* taste-skill-ignore: Devil's Plan brand plum */
       />
       <polygon
         points="3,11.5 10.5,11.5 12,13.5 13.5,11.5 21,11.5 12,22.5"

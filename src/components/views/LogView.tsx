@@ -141,7 +141,7 @@ function renderBeatCard(
   if (beat.inProgress) {
     return (
       <div
-        className="flex flex-col gap-2.5 rounded-[16px] border border-dashed border-[#a855f7]/45 p-3"
+        className="flex flex-col gap-2.5 rounded-[12px] border border-dashed border-[#9c4dcc]/50 p-3" /* taste-skill-ignore: show brand plum */
         style={{ backgroundColor: theme.colors.accentPurpleSurface }}
       >
         <div className="flex items-center justify-between gap-2 rounded-full bg-white/10 pl-3.5 pr-1 py-0.5">
@@ -364,11 +364,7 @@ function TradeCard({
       <button
         type="button"
         onClick={() => onSelectPlayer(fromEntry)}
-        className="flex min-h-[44px] w-full items-center gap-3 rounded-full pr-4 text-left transition hover:brightness-115 active:scale-[0.99]"
-        style={{
-          backgroundImage:
-            'linear-gradient(96deg, rgba(196, 168, 112, 0.52) 0%, rgba(169, 118, 16, 0) 78%)',
-        }}
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-full border border-[#ebb74e]/25 bg-[#ebb74e]/10 pr-4 text-left transition-colors hover:bg-[#ebb74e]/15 active:scale-[0.99]"
       >
         <PlayerAvatar player={fromEntry.player} size="sm" />
         <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
@@ -390,11 +386,7 @@ function TradeCard({
       <button
         type="button"
         onClick={() => onSelectPlayer(toEntry)}
-        className="flex min-h-[44px] w-full items-center justify-end gap-3 rounded-full pl-4 text-right transition hover:brightness-115 active:scale-[0.99]"
-        style={{
-          backgroundImage:
-            'linear-gradient(-90deg, rgba(196, 168, 112, 0.52) 0%, rgba(169, 118, 16, 0) 78%)',
-        }}
+        className="flex min-h-[44px] w-full items-center justify-end gap-3 rounded-full border border-[#ebb74e]/25 bg-[#ebb74e]/10 pl-4 text-right transition-colors hover:bg-[#ebb74e]/15 active:scale-[0.99]"
       >
         <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
           {toEntry.player.shortName}
