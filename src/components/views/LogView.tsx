@@ -364,7 +364,12 @@ function TradeCard({
       <button
         type="button"
         onClick={() => onSelectPlayer(fromEntry)}
-        className="flex min-h-[44px] w-full items-center gap-3 rounded-full border border-[#ebb74e]/25 bg-[#ebb74e]/10 pr-4 text-left transition-colors hover:bg-[#ebb74e]/15 active:scale-[0.99]"
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-full pr-4 text-left transition-opacity hover:opacity-95 active:scale-[0.99]"
+        style={{
+          /* taste-skill-ignore: directional gold ribbon differentiates Trade cards from pill-heavy Log rows */
+          backgroundImage:
+            'linear-gradient(96deg, rgba(196, 168, 112, 0.52) 0%, rgba(169, 118, 16, 0) 78%)',
+        }}
       >
         <PlayerAvatar player={fromEntry.player} size="sm" />
         <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
@@ -386,7 +391,12 @@ function TradeCard({
       <button
         type="button"
         onClick={() => onSelectPlayer(toEntry)}
-        className="flex min-h-[44px] w-full items-center justify-end gap-3 rounded-full border border-[#ebb74e]/25 bg-[#ebb74e]/10 pl-4 text-right transition-colors hover:bg-[#ebb74e]/15 active:scale-[0.99]"
+        className="flex min-h-[44px] w-full items-center justify-end gap-3 rounded-full pl-4 text-right transition-opacity hover:opacity-95 active:scale-[0.99]"
+        style={{
+          /* taste-skill-ignore: directional gold ribbon differentiates Trade cards from pill-heavy Log rows */
+          backgroundImage:
+            'linear-gradient(-90deg, rgba(196, 168, 112, 0.52) 0%, rgba(169, 118, 16, 0) 78%)',
+        }}
       >
         <span className="font-serif-display text-[14px] font-semibold text-[#edeae4]">
           {toEntry.player.shortName}
