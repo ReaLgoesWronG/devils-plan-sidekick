@@ -17,6 +17,7 @@ export function deriveGameState(
     stateById[player.id] = {
       player,
       pieces: player.startingPieces,
+      lastBeatPieceDelta: 0,
       isEliminated: false,
       inPrison: false,
       history: [],
@@ -24,6 +25,7 @@ export function deriveGameState(
   }
 
   let grandPrizePot = 0;
+  let lastBeatPrizeDelta = 0;
   let lastDayNumber = beats[0]?.dayNumber ?? 1;
   const snapshotsByBeatId: Record<
     string,
@@ -32,6 +34,7 @@ export function deriveGameState(
 
   for (let i = 0; i <= clampedIndex; i++) {
     const beat = beats[i];
+    const isCurrentBeat = i === clampedIndex;
 
     // Prison status clears at the start of each new day
     if (beat.dayNumber !== lastDayNumber) {
@@ -47,6 +50,7 @@ export function deriveGameState(
           const entry = stateById[playerId];
           if (!entry) continue;
           entry.pieces = Math.max(0, entry.pieces + event.pieceDelta);
+          if (isCurrentBeat) entry.lastBeatPieceDelta += event.pieceDelta;
           entry.history.push({
             beatId: beat.id,
             dayNumber: beat.dayNumber,
@@ -67,6 +71,7 @@ export function deriveGameState(
           const entry = stateById[playerId];
           if (!entry) continue;
           entry.pieces = Math.max(0, entry.pieces - spendCost);
+          if (isCurrentBeat) entry.lastBeatPieceDelta -= spendCost;
           entry.history.push({
             beatId: beat.id,
             dayNumber: beat.dayNumber,
@@ -90,6 +95,10 @@ export function deriveGameState(
         if (fromEntry && toEntry) {
           fromEntry.pieces = Math.max(0, fromEntry.pieces - amount);
           toEntry.pieces += amount;
+          if (isCurrentBeat) {
+            fromEntry.lastBeatPieceDelta -= amount;
+            toEntry.lastBeatPieceDelta += amount;
+          }
           fromEntry.history.push({
             beatId: beat.id,
             dayNumber: beat.dayNumber,
@@ -146,6 +155,7 @@ export function deriveGameState(
         }
       } else if (event.type === 'prize_match' && typeof event.prizePotDelta === 'number') {
         grandPrizePot += event.prizePotDelta;
+        if (isCurrentBeat) lastBeatPrizeDelta += event.prizePotDelta;
       } else if (event.type === 'snapshot') {
         const snap: Record<string, { pieces: number; isEliminated: boolean }> = {};
         for (const p of players) {
@@ -169,6 +179,7 @@ export function deriveGameState(
     playersById: stateById,
     remainingPlayerCount,
     grandPrizePot,
+    lastBeatPrizeDelta,
     snapshotsByBeatId,
   };
 }

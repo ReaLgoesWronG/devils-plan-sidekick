@@ -118,6 +118,7 @@ export interface PlayerHistoryEntry {
 export interface DerivedPlayerState {
   player: Player;
   pieces: number;
+  lastBeatPieceDelta: number;
   isEliminated: boolean;
   eliminatedAtBeatId?: string;
   inPrison: boolean;
@@ -131,6 +132,7 @@ export interface DerivedGameState {
   playersById: Record<string, DerivedPlayerState>;
   remainingPlayerCount: number;
   grandPrizePot: number;
+  lastBeatPrizeDelta: number;
   snapshotsByBeatId: Record<string, Record<string, { pieces: number; isEliminated: boolean }>>;
 }
 

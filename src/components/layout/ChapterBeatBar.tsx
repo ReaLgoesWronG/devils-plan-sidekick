@@ -125,7 +125,7 @@ export function ChapterBeatBar({
       </div>
 
       {recapOpen && (
-        <div className="mx-3 mb-2.5 rounded-xl border border-white/10 bg-[#242428] px-3.5 py-2.5 text-xs leading-relaxed text-[#edeae4]/90">
+        <div className="animate-recap-in mx-3 mb-2.5 rounded-xl border border-white/10 bg-[#242428] px-3.5 py-2.5 text-xs leading-relaxed text-[#edeae4]/90">
           {currentBeat.recapSummary}
         </div>
       )}

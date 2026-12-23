@@ -54,13 +54,19 @@ export function PlayersView({
 
       <div className="flex flex-col gap-2">
         {visiblePlayers.map((entry) => {
-          const { player, pieces, isEliminated, inPrison } = entry;
+          const { player, pieces, lastBeatPieceDelta, isEliminated, inPrison } = entry;
+          const pulseClass =
+            lastBeatPieceDelta > 0
+              ? 'animate-piece-gain'
+              : lastBeatPieceDelta < 0
+              ? 'animate-piece-loss'
+              : '';
           return (
             <button
               key={player.id}
               type="button"
               onClick={() => onSelectPlayer(entry)}
-              className="group flex min-h-[113px] w-full items-center gap-5 rounded-[10px] border border-white/[0.06] p-4 text-left transition active:scale-[0.99] hover:border-white/15"
+              className="card-sheen group flex min-h-[113px] w-full items-center gap-5 rounded-[10px] border border-white/[0.06] p-4 text-left transition-transform duration-150 active:scale-[0.985] hover:border-white/15"
               style={{
                 backgroundColor: isEliminated
                   ? theme.colors.bgSurfaceEliminated
@@ -112,7 +118,10 @@ export function PlayersView({
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-1 pt-0.5">
-                    <div className="inline-flex items-center gap-1 rounded-full bg-black/30 px-2 py-0.5">
+                    <div
+                      key={`${player.id}-b${gameState.selectedBeatIndex}`}
+                      className={`inline-flex items-center gap-1 rounded-full bg-black/30 px-2 py-0.5 ${pulseClass}`}
+                    >
                       <PieceDiamondIcon className="h-3.5 w-3.5" muted={isEliminated} />
                       <span
                         className={`font-num text-sm font-semibold ${

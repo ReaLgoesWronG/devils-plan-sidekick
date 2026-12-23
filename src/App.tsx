@@ -115,36 +115,38 @@ export function App() {
         />
 
         <main className="flex-1 pb-36">
-          {activeTab === 'players' && (
-            <PlayersView
-              theme={theme}
-              gameState={gameState}
-              activeOnly={activeOnly}
-              onToggleActiveOnly={() => setActiveOnly((prev) => !prev)}
-              onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
-            />
-          )}
+          <div key={activeTab} className="animate-tab-in">
+            {activeTab === 'players' && (
+              <PlayersView
+                theme={theme}
+                gameState={gameState}
+                activeOnly={activeOnly}
+                onToggleActiveOnly={() => setActiveOnly((prev) => !prev)}
+                onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
+              />
+            )}
 
-          {activeTab === 'pieces' && (
-            <PiecesView
-              theme={theme}
-              gameState={gameState}
-              activeOnly={activeOnly}
-              onToggleActiveOnly={() => setActiveOnly((prev) => !prev)}
-              onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
-            />
-          )}
+            {activeTab === 'pieces' && (
+              <PiecesView
+                theme={theme}
+                gameState={gameState}
+                activeOnly={activeOnly}
+                onToggleActiveOnly={() => setActiveOnly((prev) => !prev)}
+                onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
+              />
+            )}
 
-          {activeTab === 'log' && (
-            <LogView
-              theme={theme}
-              beats={beats}
-              gameState={gameState}
-              explainers={explainersMap}
-              onOpenRules={(gameId) => setActiveRulesGameId(gameId)}
-              onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
-            />
-          )}
+            {activeTab === 'log' && (
+              <LogView
+                theme={theme}
+                beats={beats}
+                gameState={gameState}
+                explainers={explainersMap}
+                onOpenRules={(gameId) => setActiveRulesGameId(gameId)}
+                onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
+              />
+            )}
+          </div>
         </main>
 
         {/* P0 Undo Jump Toast anchored above the thumb-zone Beat Dock */}

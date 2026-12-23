@@ -81,7 +81,7 @@ export function BottomSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
+      className="animate-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
@@ -90,7 +90,7 @@ export function BottomSheet({
       <div
         ref={sheetRef}
         tabIndex={-1}
-        className={`flex ${maxHeightClass} w-full max-w-[430px] flex-col rounded-t-2xl border-t border-white/15 bg-[#1e1e22] outline-none`}
+        className={`animate-sheet-up flex ${maxHeightClass} w-full max-w-[430px] flex-col rounded-t-2xl border-t border-white/15 bg-[#1e1e22] outline-none`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-center pt-2.5 pb-1">
