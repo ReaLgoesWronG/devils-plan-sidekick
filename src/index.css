@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, serif;
+    --font-num: 'Bitter', Georgia, serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #111113;
+    color: #edeae4;
+    overscroll-behavior-y: none;
+  }
+
+  /* Accessible dark-room gold focus indicator */
+  :where(button, a, [tabindex]):focus-visible {
+    outline: 2px solid #ebb74e;
+    outline-offset: 2px;
+  }
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+}
+
+.font-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(237, 234, 228, 0.16);
+  border-radius: 999px;
+}
