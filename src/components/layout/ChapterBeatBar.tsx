@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, QrCode } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, QrCode } from 'lucide-react';
 import type {
   DerivedPlayerState,
   EpisodeBeat,
@@ -16,11 +16,12 @@ interface ChapterBeatBarProps {
   currentGame?: GameExplainer;
   onOpenRules: (gameId: string) => void;
   onOpenWatchParty: () => void;
+  onJumpToPieces: () => void;
 }
 
 /**
  * Top show identity & context strip:
- * Row 1: Devil's Plan emblem + title mark (left) | 12-Player Survival Strip (right)
+ * Row 1: Devil's Plan emblem + title mark (left) | Tappable 12-Player Survival Strip (right)
  * Row 2: Recap toggle (left) | Contextual Game Rules pill + single Sync/QR button (right)
  */
 export function ChapterBeatBar({
@@ -31,23 +32,28 @@ export function ChapterBeatBar({
   currentGame,
   onOpenRules,
   onOpenWatchParty,
+  onJumpToPieces,
 }: ChapterBeatBarProps) {
   const [recapOpen, setRecapOpen] = useState(false);
+  const [radarOpen, setRadarOpen] = useState(false);
 
-  // Auto-collapse Beat Recap whenever the user advances or steps beats
+  // Auto-collapse Beat Recap & Survival Radar whenever the user advances or steps beats
   useEffect(() => {
     setRecapOpen(false);
+    setRadarOpen(false);
   }, [selectedBeatIndex]);
 
   const activeCount = players.filter((p) => !p.isEliminated).length;
+  const prisonCount = players.filter((p) => !p.isEliminated && p.inPrison).length;
+  const eliminatedCount = players.length - activeCount;
 
   return (
     <header
       className="sticky top-0 z-30 border-b border-white/[0.08] backdrop-blur-md"
       style={{ backgroundColor: 'rgba(24, 24, 26, 0.9)' }}
     >
-      {/* Product Identity + Signature 12-Player Survival Strip */}
-      <div className="flex items-center justify-between gap-2 px-3 pt-2.5 pb-1">
+      {/* Product Identity + Interactive 12-Player Survival Strip */}
+      <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-0.5">
         <div className="flex items-center gap-2 min-w-0">
           <PieceDiamondIcon className="h-4 w-4 shrink-0" />
           <span className="font-serif-display truncate text-[15px] font-semibold tracking-tight text-[#edeae4]">
@@ -58,16 +64,21 @@ export function ChapterBeatBar({
           </span>
         </div>
 
-        {/* 12-pip survival strip: gold = in play, warm white = prison, dim = eliminated */}
-        <div
-          className="flex shrink-0 items-center gap-1"
-          aria-label={`${activeCount} of ${players.length} players remaining`}
-          title={`${activeCount} of ${players.length} players remaining`}
+        {/* Tappable 12-pip survival strip: gold = in play, warm white = prison, dim = eliminated */}
+        <button
+          type="button"
+          onClick={() => {
+            setRadarOpen((prev) => !prev);
+            setRecapOpen(false);
+          }}
+          aria-expanded={radarOpen}
+          aria-label={`${activeCount} of ${players.length} players remaining — tap for breakdown`}
+          className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full px-2 py-1 transition-colors hover:bg-white/[0.07] active:scale-95"
         >
           {players.map(({ player, isEliminated, inPrison }) => (
             <span
               key={player.id}
-              className="h-2.5 w-1.5 rounded-[2px] transition-colors"
+              className="h-2.5 w-1.5 rounded-[2px] transition-colors duration-500"
               style={{
                 backgroundColor: isEliminated
                   ? 'rgba(255, 255, 255, 0.14)'
@@ -77,14 +88,54 @@ export function ChapterBeatBar({
               }}
             />
           ))}
-        </div>
+        </button>
       </div>
+
+      {/* Expandable Survival Radar Strip */}
+      {radarOpen && (
+        <div className="animate-recap-in mx-3 mt-1 mb-1.5 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#242428] px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#edeae4]/90">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: theme.colors.accentGoldStrong }}
+              />
+              <strong>{activeCount - prisonCount}</strong> Living Qtrs
+            </span>
+            {prisonCount > 0 && (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#edeae4]" />
+                <strong>{prisonCount}</strong> Prison
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 text-white/60">
+              <span className="h-2 w-2 rounded-full bg-white/25" />
+              <strong>{eliminatedCount}</strong> Out
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setRadarOpen(false);
+              onJumpToPieces();
+            }}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#ebb74e]/15 px-2.5 py-1 text-xs font-semibold text-[#f2d7a1] hover:bg-[#ebb74e]/25"
+          >
+            Pieces
+            <ArrowRight className="h-3 w-3" />
+          </button>
+        </div>
+      )}
 
       {/* Compact Utility Row */}
       <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-2">
         <button
           type="button"
-          onClick={() => setRecapOpen((prev) => !prev)}
+          onClick={() => {
+            setRecapOpen((prev) => !prev);
+            setRadarOpen(false);
+          }}
           className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3.5 text-[13px] font-medium text-[#edeae4]/90 transition-colors hover:bg-white/10 active:scale-[0.97]"
           aria-expanded={recapOpen}
         >

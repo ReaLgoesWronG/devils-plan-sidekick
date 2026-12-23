@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { BottomNavBar } from './components/layout/BottomNavBar';
 import { ChapterBeatBar } from './components/layout/ChapterBeatBar';
@@ -57,6 +57,9 @@ export function App() {
 
   const handleSelectBeat = useCallback(
     (nextIndex: number) => {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        navigator.vibrate(10);
+      }
       if (nextIndex > selectedBeatIndex) {
         setUndoTargetIndex(selectedBeatIndex);
         if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
@@ -73,6 +76,35 @@ export function App() {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+
+  // Horizontal swipe between Players <-> Pieces <-> Log
+  const tabOrder: ActiveTab[] = ['players', 'pieces', 'log'];
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleMainTouchStart = (e: TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1) return;
+    if (beatPickerOpen || syncModalOpen || activeRulesGameId || selectedPlayerId) return;
+    swipeStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+
+  const handleMainTouchEnd = (e: TouchEvent<HTMLElement>) => {
+    if (!swipeStartRef.current || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+
+    // Require clear horizontal intent so vertical scrolling never switches tabs
+    if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+    const idx = tabOrder.indexOf(activeTab);
+    if (dx < 0 && idx < tabOrder.length - 1) {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8);
+      handleChangeTab(tabOrder[idx + 1]);
+    } else if (dx > 0 && idx > 0) {
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8);
+      handleChangeTab(tabOrder[idx - 1]);
+    }
+  };
 
   useEffect(() => {
     return () => {
@@ -112,9 +144,14 @@ export function App() {
           currentGame={currentBeatGame}
           onOpenRules={(gameId) => setActiveRulesGameId(gameId)}
           onOpenWatchParty={() => setSyncModalOpen(true)}
+          onJumpToPieces={() => handleChangeTab('pieces')}
         />
 
-        <main className="flex-1 pb-36">
+        <main
+          className="flex-1 pb-36 touch-pan-y"
+          onTouchStart={handleMainTouchStart}
+          onTouchEnd={handleMainTouchEnd}
+        >
           <div key={activeTab} className="animate-tab-in">
             {activeTab === 'players' && (
               <PlayersView

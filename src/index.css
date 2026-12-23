@@ -137,6 +137,35 @@
   }
 }
 
+@keyframes float-delta-up {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.06);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.96);
+  }
+}
+
+@keyframes champion-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(235, 183, 78, 0.45), 0 0 18px rgba(235, 183, 78, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(242, 215, 161, 0.8), 0 0 26px rgba(235, 183, 78, 0.28);
+  }
+}
+
 .animate-sheet-backdrop {
   animation: sheet-backdrop-in 260ms ease-out both;
 }
@@ -163,6 +192,14 @@
 
 .animate-pot-gold {
   animation: pot-pulse-gold 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-delta {
+  animation: float-delta-up 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-champion-glow {
+  animation: champion-glow 2.8s ease-in-out infinite;
 }
 
 /* Tactile diagonal gold sheen for touch press (:active) and desktop hover (:hover) */
@@ -207,7 +244,9 @@
   .animate-recap-in,
   .animate-piece-gain,
   .animate-piece-loss,
-  .animate-pot-gold {
+  .animate-pot-gold,
+  .animate-float-delta,
+  .animate-champion-glow {
     animation: none !important;
   }
 

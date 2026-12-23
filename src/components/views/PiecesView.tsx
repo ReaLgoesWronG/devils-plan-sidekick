@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+import { Crown } from 'lucide-react';
 import { formatCurrency } from '../../config/theme';
 import type { DerivedGameState, DerivedPlayerState, ShowTheme } from '../../types/models';
 import { PieceDiamondIcon, PrisonBarsIcon } from '../icons/CustomIcons';
@@ -11,6 +13,48 @@ interface PiecesViewProps {
   onSelectPlayer: (playerState: DerivedPlayerState) => void;
 }
 
+/** Smoothly rolls the Grand Prize pot digits using requestAnimationFrame */
+function useAnimatedPot(target: number, durationMs = 680): number {
+  const [displayed, setDisplayed] = useState(target);
+  const currentRef = useRef(target);
+
+  useEffect(() => {
+    const startVal = currentRef.current;
+    if (startVal === target) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      currentRef.current = target;
+      setDisplayed(target);
+      return;
+    }
+
+    let rafId = 0;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const raw = startVal + (target - startVal) * eased;
+      // Snap to ₩1,000,000 steps mid-roll for crisp readable numbers
+      const stepped = t >= 1 ? target : Math.round(raw / 1_000_000) * 1_000_000;
+      currentRef.current = stepped;
+      setDisplayed(stepped);
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [target, durationMs]);
+
+  return displayed;
+}
+
 export function PiecesView({
   theme,
   gameState,
@@ -18,6 +62,8 @@ export function PiecesView({
   onToggleActiveOnly,
   onSelectPlayer,
 }: PiecesViewProps) {
+  const animatedPot = useAnimatedPot(gameState.grandPrizePot);
+
   const sortedPlayers = [...gameState.players]
     .filter((p) => (activeOnly ? !p.isEliminated : true))
     .sort((a, b) => {
@@ -27,7 +73,7 @@ export function PiecesView({
 
   return (
     <section className="px-3 pt-3 pb-4" aria-label="Piece counts and grand prize">
-      {/* Current Grand Prize Card with tabular numerals */}
+      {/* Current Grand Prize Card with smooth digit roll-up */}
       <div
         className="mb-3 flex flex-col items-center justify-center gap-1 rounded-[16px] border border-white/[0.08] py-3.5 text-center"
         style={{ backgroundColor: theme.colors.bgPotCard }}
@@ -41,11 +87,11 @@ export function PiecesView({
             gameState.lastBeatPrizeDelta > 0 ? 'animate-pot-gold' : ''
           }`}
         >
-          {formatCurrency(gameState.grandPrizePot, theme)}
+          {formatCurrency(animatedPot, theme)}
         </p>
       </div>
 
-      {/* Symmetric Active Only switch (same control as Players tab) */}
+      {/* Symmetric Active Only switch */}
       <div className="mb-2.5 flex items-center justify-between px-1">
         <p className="font-serif-display text-[17px] font-semibold text-[#edeae4]">
           {gameState.remainingPlayerCount === 1
@@ -58,7 +104,7 @@ export function PiecesView({
           role="switch"
           aria-checked={activeOnly}
           onClick={onToggleActiveOnly}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 text-xs font-medium text-[#edeae4]/90 transition hover:bg-white/5"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-3 text-[13px] font-medium text-[#edeae4]/90 transition hover:bg-white/5"
         >
           <span>Active Only</span>
           <span
@@ -80,6 +126,7 @@ export function PiecesView({
       <div className="grid grid-cols-2 gap-2.5">
         {sortedPlayers.map((entry) => {
           const { player, pieces, lastBeatPieceDelta, isEliminated, inPrison } = entry;
+          const isChampion = gameState.remainingPlayerCount === 1 && !isEliminated;
           const pulseClass =
             lastBeatPieceDelta > 0
               ? 'animate-piece-gain'
@@ -91,14 +138,28 @@ export function PiecesView({
               key={player.id}
               type="button"
               onClick={() => onSelectPlayer(entry)}
-              className="card-sheen relative flex min-h-[174px] flex-col items-center justify-center gap-3 rounded-[10px] border border-white/[0.06] px-3 py-3 text-center transition-transform duration-150 active:scale-[0.98] hover:border-white/15"
+              className={`card-sheen relative flex min-h-[178px] flex-col items-center justify-center gap-3 rounded-[10px] border px-3 py-3 text-center transition-transform duration-150 active:scale-[0.975] hover:border-white/15 ${
+                isChampion
+                  ? 'animate-champion-glow border-[#ebb74e]/75'
+                  : 'border-white/[0.06]'
+              }`}
               style={{
                 backgroundColor: isEliminated
                   ? theme.colors.bgSurfaceEliminated
                   : theme.colors.bgSurface,
               }}
             >
-              {inPrison && !isEliminated && (
+              {isChampion && (
+                <span
+                  aria-label="Season 1 Champion"
+                  className="absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#ebb74e]/20"
+                  style={{ color: theme.colors.accentGold }}
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                </span>
+              )}
+
+              {inPrison && !isEliminated && !isChampion && (
                 <span
                   aria-label="In Prison"
                   title="In Prison"
@@ -128,17 +189,37 @@ export function PiecesView({
                   Eliminated
                 </span>
               ) : (
-                <div
-                  key={`${player.id}-p${gameState.selectedBeatIndex}`}
-                  className={`flex items-center justify-center gap-2 rounded-full px-2.5 py-0.5 ${pulseClass}`}
-                >
-                  <PieceDiamondIcon className="h-[19px] w-[19px]" />
-                  <span
-                    aria-label={`${pieces} pieces`}
-                    className="font-num text-[20px] font-semibold leading-none text-[#edeae4]"
+                <div className="relative flex items-center justify-center">
+                  {lastBeatPieceDelta !== 0 && (
+                    <span
+                      key={`${player.id}-pdelta-${gameState.selectedBeatIndex}`}
+                      aria-hidden="true"
+                      className="animate-float-delta pointer-events-none absolute -top-5 right-0 font-num text-xs font-bold"
+                      style={{
+                        color:
+                          lastBeatPieceDelta > 0
+                            ? theme.colors.statusGain
+                            : theme.colors.statusLoss,
+                      }}
+                    >
+                      {lastBeatPieceDelta > 0
+                        ? `+${lastBeatPieceDelta}`
+                        : `${lastBeatPieceDelta}`}
+                    </span>
+                  )}
+
+                  <div
+                    key={`${player.id}-p${gameState.selectedBeatIndex}`}
+                    className={`flex items-center justify-center gap-2 rounded-full px-2.5 py-0.5 ${pulseClass}`}
                   >
-                    {pieces}
-                  </span>
+                    <PieceDiamondIcon className="h-[19px] w-[19px]" />
+                    <span
+                      aria-label={`${pieces} pieces`}
+                      className="font-num text-[20px] font-semibold leading-none text-[#edeae4]"
+                    >
+                      {pieces}
+                    </span>
+                  </div>
                 </div>
               )}
             </button>

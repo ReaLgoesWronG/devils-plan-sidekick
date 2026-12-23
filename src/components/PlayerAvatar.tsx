@@ -22,8 +22,8 @@ export function PlayerAvatar({
 }: PlayerAvatarProps) {
   return (
     <div
-      className={`relative shrink-0 overflow-hidden rounded-full bg-[#2a2a35] ring-1 ring-white/10 ${SIZE_CLASSES[size]} ${
-        isEliminated ? 'grayscale opacity-75' : ''
+      className={`relative shrink-0 overflow-hidden rounded-full bg-[#2a2a35] ring-1 ring-white/10 transition-[filter,opacity] duration-700 ease-out ${SIZE_CLASSES[size]} ${
+        isEliminated ? 'grayscale opacity-75' : 'grayscale-0 opacity-100'
       } ${className}`}
     >
       {player.portraitCrop ? (
