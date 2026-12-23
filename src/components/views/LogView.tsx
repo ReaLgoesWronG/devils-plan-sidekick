@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDownUp, BookOpen } from 'lucide-react';
 import { formatCurrency } from '../../config/theme';
 import { usePersistedState } from '../../hooks/usePersistedState';
@@ -272,6 +272,10 @@ function renderBeatCard(
   }
 
   const hasPrizeEvent = beat.events.some((e) => e.type === 'prize_match');
+  const prizeAdded = beat.events.reduce(
+    (sum, e) => (e.type === 'prize_match' && typeof e.prizePotDelta === 'number' ? sum + e.prizePotDelta : sum),
+    0
+  );
   const tradeEvents = beat.events.filter((e) => e.type === 'trade');
   const mainEvents = beat.events.filter((e) => e.type !== 'trade');
 
@@ -319,9 +323,13 @@ function renderBeatCard(
           style={{ backgroundColor: theme.colors.bgPotCard }}
         >
           <span className="font-serif-display text-xs text-white/75">Current Grand Prize</span>
-          <span className="font-num text-lg font-semibold text-[#edeae4]">
-            {formatCurrency(potAfterBeat, theme)}
-          </span>
+          <ScrollCountUpCurrency
+            from={Math.max(0, potAfterBeat - prizeAdded)}
+            to={potAfterBeat}
+            theme={theme}
+            className="font-num text-lg font-semibold text-[#edeae4]"
+            highlightGold={prizeAdded > 0}
+          />
         </div>
       )}
 
@@ -424,12 +432,14 @@ function EventRows({
       <div className="rounded-xl bg-black/25 px-3.5 py-2.5 text-center">
         <p className="text-[13.5px] leading-snug text-[#edeae4]/90">{event.detail}</p>
         {added > 0 && (
-          <p
-            className="mt-1 font-num text-lg font-semibold"
-            style={{ color: theme.colors.statusGain }}
-          >
-            +{formatCurrency(added, theme)}
-          </p>
+          <ScrollCountUpCurrency
+            from={0}
+            to={added}
+            prefix="+"
+            theme={theme}
+            className="mt-1 block font-num text-lg font-semibold"
+            color={theme.colors.statusGain}
+          />
         )}
       </div>
     );
@@ -550,5 +560,104 @@ function EventRows({
         );
       })}
     </>
+  );
+}
+
+function ScrollCountUpCurrency({
+  from,
+  to,
+  prefix = '',
+  theme,
+  className = '',
+  color,
+  highlightGold = false,
+}: {
+  from: number;
+  to: number;
+  prefix?: string;
+  theme: ShowTheme;
+  className?: string;
+  color?: string;
+  highlightGold?: boolean;
+}) {
+  const elRef = useRef<HTMLSpanElement | null>(null);
+  const hasAnimatedRef = useRef(false);
+  const [displayed, setDisplayed] = useState(from === to ? to : from);
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    if (from === to) {
+      setDisplayed(to);
+      return;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setDisplayed(to);
+      return;
+    }
+
+    const node = elRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setDisplayed(to);
+      return;
+    }
+
+    let rafId = 0;
+    const startRoll = () => {
+      if (hasAnimatedRef.current) return;
+      hasAnimatedRef.current = true;
+      setIsAnimating(true);
+
+      const durationMs = 880;
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const raw = from + (to - from) * eased;
+        const stepped = t >= 1 ? to : Math.round(raw / 1_000_000) * 1_000_000;
+        setDisplayed(stepped);
+        if (t < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setIsAnimating(false);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            startRoll();
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.35 }
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [from, to]);
+
+  return (
+    <span
+      ref={elRef}
+      className={`${className} ${highlightGold && isAnimating ? 'animate-pot-gold' : ''}`}
+      style={color ? { color } : undefined}
+    >
+      {prefix}
+      {formatCurrency(displayed, theme)}
+    </span>
   );
 }

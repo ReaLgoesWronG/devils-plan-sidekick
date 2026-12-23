@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 
 interface BottomSheetProps {
   isOpen: boolean;
@@ -11,12 +11,13 @@ interface BottomSheetProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DISMISS_DISTANCE_PX = 95;
-const DISMISS_VELOCITY_PX_MS = 0.55;
+const DISMISS_DISTANCE_PX = 90;
+const DISMISS_VELOCITY_PX_MS = 0.5;
+const EXIT_DURATION_MS = 230;
 
 /**
  * Shared accessible dark-room BottomSheet primitive:
- * - Native-feeling swipe-to-dismiss from the drag handle or top of scroll
+ * - Native-feeling swipe-to-dismiss with smooth slide-down exit animation
  * - Escape key dismissal + Tab/Shift+Tab focus trapping
  * - Background scroll lock while open + focus restoration on close
  */
@@ -29,19 +30,40 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const exitTimerRef = useRef<number | null>(null);
 
+  const [hasEntered, setHasEntered] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isDismissing, setIsDismissing] = useState(false);
   const dragStartYRef = useRef<number | null>(null);
   const dragStartTimeRef = useRef<number>(0);
 
+  const triggerAnimatedClose = useCallback(() => {
+    if (isDismissing) return;
+    setIsDragging(false);
+    setIsDismissing(true);
+    if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
+    exitTimerRef.current = window.setTimeout(() => {
+      setIsDismissing(false);
+      setDragY(0);
+      onClose();
+    }, EXIT_DURATION_MS);
+  }, [isDismissing, onClose]);
+
   useEffect(() => {
     if (!isOpen) {
+      setHasEntered(false);
       setDragY(0);
       setIsDragging(false);
+      setIsDismissing(false);
       dragStartYRef.current = null;
+      if (exitTimerRef.current) window.clearTimeout(exitTimerRef.current);
       return;
     }
+
+    // Clear the entrance animation class once it finishes so inline transform works freely for drag & exit
+    const enterTimer = window.setTimeout(() => setHasEntered(true), 400);
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const prevOverflow = document.body.style.overflow;
@@ -52,7 +74,7 @@ export function BottomSheet({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        triggerAnimatedClose();
         return;
       }
 
@@ -83,11 +105,12 @@ export function BottomSheet({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.clearTimeout(enterTimer);
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, triggerAnimatedClose]);
 
   const isTargetInsideScrolledContent = (target: EventTarget | null): boolean => {
     let el = target as HTMLElement | null;
@@ -99,8 +122,9 @@ export function BottomSheet({
   };
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length !== 1) return;
+    if (isDismissing || e.touches.length !== 1) return;
     if (isTargetInsideScrolledContent(e.target)) return;
+    setHasEntered(true);
     dragStartYRef.current = e.touches[0].clientY;
     dragStartTimeRef.current = performance.now();
   };
@@ -122,31 +146,49 @@ export function BottomSheet({
     const velocity = dragY / elapsed;
 
     dragStartYRef.current = null;
-    setIsDragging(false);
 
     if (dragY > DISMISS_DISTANCE_PX || (dragY > 36 && velocity > DISMISS_VELOCITY_PX_MS)) {
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
         navigator.vibrate(8);
       }
-      setDragY(0);
-      onClose();
+      triggerAnimatedClose();
     } else {
+      setIsDragging(false);
       setDragY(0);
     }
   };
 
   if (!isOpen) return null;
 
-  const backdropOpacity = Math.max(0.25, 1 - dragY / 360);
+  const backdropOpacity = isDismissing
+    ? 0
+    : isDragging
+    ? Math.max(0.2, 1 - dragY / 380)
+    : 1;
+
+  const sheetTransform = isDismissing
+    ? 'translateY(100%)'
+    : dragY > 0
+    ? `translateY(${dragY}px)`
+    : 'translateY(0)';
+
+  const sheetTransition = isDragging
+    ? 'none'
+    : isDismissing
+    ? `transform ${EXIT_DURATION_MS}ms cubic-bezier(0.32, 0.72, 0, 1)`
+    : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
 
   return (
     <div
-      className="animate-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs"
-      style={isDragging ? { opacity: backdropOpacity } : undefined}
+      className={`${!hasEntered && !isDismissing ? 'animate-sheet-backdrop ' : ''}fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-xs`}
+      style={{
+        opacity: backdropOpacity,
+        transition: isDragging ? 'none' : `opacity ${EXIT_DURATION_MS}ms ease-out`,
+      }}
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
-      onClick={onClose}
+      onClick={triggerAnimatedClose}
     >
       <div
         ref={sheetRef}
@@ -154,12 +196,10 @@ export function BottomSheet({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className={`animate-sheet-up flex ${maxHeightClass} w-full max-w-[430px] flex-col rounded-t-2xl border-t border-white/15 bg-[#1e1e22] outline-none`}
+        className={`${!hasEntered && !isDismissing ? 'animate-sheet-up ' : ''}flex ${maxHeightClass} w-full max-w-[430px] flex-col rounded-t-2xl border-t border-white/15 bg-[#1e1e22] outline-none`}
         style={{
-          transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
-          transition: isDragging
-            ? 'none'
-            : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: hasEntered || isDragging || isDismissing ? sheetTransform : undefined,
+          transition: hasEntered || isDragging || isDismissing ? sheetTransition : undefined,
         }}
         onClick={(e) => e.stopPropagation()}
       >
