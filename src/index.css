@@ -53,11 +53,44 @@
 @keyframes tab-fade-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes tab-slide-from-right {
+  from {
+    opacity: 0.25;
+    transform: translateX(52px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tab-slide-from-left {
+  from {
+    opacity: 0.25;
+    transform: translateX(-52px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
   }
 }
 
@@ -178,6 +211,18 @@
   animation: tab-fade-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.animate-tab-from-right {
+  animation: tab-slide-from-right 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tab-from-left {
+  animation: tab-slide-from-left 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: toast-slide-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .animate-recap-in {
   animation: recap-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -241,6 +286,9 @@
   .animate-sheet-backdrop,
   .animate-sheet-up,
   .animate-tab-in,
+  .animate-tab-from-right,
+  .animate-tab-from-left,
+  .animate-toast-in,
   .animate-recap-in,
   .animate-piece-gain,
   .animate-piece-loss,

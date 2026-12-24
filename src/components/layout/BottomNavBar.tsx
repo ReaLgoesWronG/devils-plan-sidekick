@@ -150,41 +150,72 @@ export function BottomNavBar({
         </button>
       </div>
 
-      {/* Primary 3-Tab Navigation */}
+      {/* Primary 3-Tab Navigation with Sliding Active Pill */}
       <nav
         aria-label="Primary navigation"
-        className="flex items-center justify-around px-6 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
+        className="px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
       >
-        {TABS.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => onChangeTab(tab.id)}
-              aria-current={isActive ? 'page' : undefined}
-              className="flex min-h-[48px] min-w-[72px] flex-col items-center justify-center gap-0.5 rounded-xl px-3 transition active:scale-95"
-            >
-              <div className="flex h-6 w-6 items-center justify-center">
-                {tab.id === 'players' && <PlayersNavIcon className="h-5 w-5" active={isActive} />}
-                {tab.id === 'pieces' && <PiecesNavIcon className="h-5 w-5" active={isActive} />}
-                {tab.id === 'log' && <LogNavIcon className="h-5 w-5" active={isActive} />}
-              </div>
-              <span
-                className="font-serif-display text-[11px] tracking-[0.09em] transition-colors"
-                style={{
-                  color: isActive
-                    ? tab.id === 'pieces'
-                      ? theme.colors.accentGold
-                      : '#edeae4'
-                    : 'rgba(237, 234, 228, 0.62)',
-                }}
+        <div className="relative grid grid-cols-3 items-center">
+          {/* Sliding Active Background Pill */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 px-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: `translateX(${Math.max(0, TABS.findIndex((t) => t.id === activeTab)) * 100}%)`,
+            }}
+          >
+            <div
+              className="h-full w-full rounded-2xl border transition-colors duration-300"
+              style={{
+                backgroundColor:
+                  activeTab === 'players'
+                    ? 'rgba(125, 46, 175, 0.22)'
+                    : activeTab === 'pieces'
+                    ? 'rgba(235, 183, 78, 0.16)'
+                    : 'rgba(237, 234, 228, 0.11)',
+                borderColor:
+                  activeTab === 'players'
+                    ? 'rgba(156, 77, 204, 0.38)'
+                    : activeTab === 'pieces'
+                    ? 'rgba(235, 183, 78, 0.34)'
+                    : 'rgba(237, 234, 228, 0.22)',
+              }}
+            />
+          </div>
+
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onChangeTab(tab.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className="relative z-10 flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-2xl px-2 transition-transform active:scale-95"
               >
-                {tab.label}
-              </span>
-            </button>
-          );
-        })}
+                <div className="flex h-6 w-6 items-center justify-center">
+                  {tab.id === 'players' && <PlayersNavIcon className="h-5 w-5" active={isActive} />}
+                  {tab.id === 'pieces' && <PiecesNavIcon className="h-5 w-5" active={isActive} />}
+                  {tab.id === 'log' && <LogNavIcon className="h-5 w-5" active={isActive} />}
+                </div>
+                <span
+                  className={`font-serif-display text-[11px] tracking-[0.09em] transition-colors ${
+                    isActive ? 'font-semibold' : 'font-normal'
+                  }`}
+                  style={{
+                    color: isActive
+                      ? tab.id === 'pieces'
+                        ? theme.colors.accentGold
+                        : '#edeae4'
+                      : 'rgba(237, 234, 228, 0.56)',
+                  }}
+                >
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
     </div>
   );
