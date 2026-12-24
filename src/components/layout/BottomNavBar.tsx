@@ -6,6 +6,7 @@ import { LogNavIcon, PiecesNavIcon, PlayersNavIcon } from '../icons/CustomIcons'
 interface BottomNavBarProps {
   theme: ShowTheme;
   activeTab: ActiveTab;
+  swipeProgress?: number;
   beats: EpisodeBeat[];
   selectedBeatIndex: number;
   onChangeTab: (tab: ActiveTab) => void;
@@ -22,6 +23,7 @@ const TABS: { id: ActiveTab; label: string }[] = [
 export function BottomNavBar({
   theme,
   activeTab,
+  swipeProgress = 0,
   beats,
   selectedBeatIndex,
   onChangeTab,
@@ -156,12 +158,24 @@ export function BottomNavBar({
         className="px-3 pt-1.5 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
       >
         <div className="relative grid grid-cols-3 items-center">
-          {/* Sliding Active Background Pill */}
+          {/* Sliding Active Background Pill (tracks live carousel swipe progress) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 px-1 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 px-1"
             style={{
-              transform: `translateX(${Math.max(0, TABS.findIndex((t) => t.id === activeTab)) * 100}%)`,
+              transform: `translateX(${
+                Math.max(
+                  0,
+                  Math.min(
+                    TABS.length - 1,
+                    TABS.findIndex((t) => t.id === activeTab) + swipeProgress
+                  )
+                ) * 100
+              }%)`,
+              transition:
+                swipeProgress !== 0
+                  ? 'none'
+                  : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             <div

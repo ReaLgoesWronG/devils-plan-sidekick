@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { BottomNavBar } from './components/layout/BottomNavBar';
 import { ChapterBeatBar } from './components/layout/ChapterBeatBar';
 import { BeatPickerSheet } from './components/modals/BeatPickerSheet';
@@ -39,7 +39,6 @@ export function App() {
   );
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('players');
-  const [tabDirection, setTabDirection] = useState<'none' | 'left' | 'right'>('none');
   const [beatPickerOpen, setBeatPickerOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
   const [activeRulesGameId, setActiveRulesGameId] = useState<string | null>(null);
@@ -164,32 +163,34 @@ export function App() {
   );
 
   const tabOrder: ActiveTab[] = useMemo(() => ['players', 'pieces', 'log'], []);
-  const tabLabels: Record<ActiveTab, string> = useMemo(
-    () => ({ players: 'Players', pieces: 'Pieces', log: 'Log' }),
-    []
-  );
+  const activeTabIndex = tabOrder.indexOf(activeTab);
 
   const handleChangeTab = useCallback(
     (tab: ActiveTab) => {
       if (tab === activeTab) return;
-      const fromIdx = tabOrder.indexOf(activeTab);
-      const toIdx = tabOrder.indexOf(tab);
-      setTabDirection(toIdx > fromIdx ? 'right' : 'left');
       setActiveTab(tab);
       window.scrollTo({ top: 0, behavior: 'instant' });
     },
-    [activeTab, tabOrder]
+    [activeTab]
   );
 
-  // Horizontal swipe between Players <-> Pieces <-> Log with live drag feedback
-  const swipeStartRef = useRef<{ x: number; y: number; axis: 'h' | 'v' | null } | null>(null);
+  // Continuous 3-pane carousel swipe between Players <-> Pieces <-> Log
+  const mainRef = useRef<HTMLElement | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; time: number; axis: 'h' | 'v' | null } | null>(
+    null
+  );
   const [swipeDragX, setSwipeDragX] = useState(0);
   const [isSwipingTab, setIsSwipingTab] = useState(false);
 
   const handleMainTouchStart = (e: TouchEvent<HTMLElement>) => {
     if (e.touches.length !== 1) return;
     if (beatPickerOpen || syncModalOpen || activeRulesGameId || selectedPlayerId) return;
-    swipeStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, axis: null };
+    swipeStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      time: performance.now(),
+      axis: null,
+    };
   };
 
   const handleMainTouchMove = (e: TouchEvent<HTMLElement>) => {
@@ -200,20 +201,22 @@ export function App() {
 
     if (!start.axis) {
       if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      start.axis = Math.abs(dx) > Math.abs(dy) * 1.35 ? 'h' : 'v';
+      start.axis = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'h' : 'v';
     }
 
     if (start.axis !== 'h') return;
 
-    const idx = tabOrder.indexOf(activeTab);
-    const hasNeighbor = (dx < 0 && idx < tabOrder.length - 1) || (dx > 0 && idx > 0);
+    const width = mainRef.current?.clientWidth || 390;
+    const hasNeighbor =
+      (dx < 0 && activeTabIndex < tabOrder.length - 1) || (dx > 0 && activeTabIndex > 0);
     setIsSwipingTab(true);
     if (hasNeighbor) {
-      const clamped = Math.max(-92, Math.min(92, dx * 0.44));
+      // 1:1 continuous carousel tracking with finger
+      const clamped = Math.max(-width, Math.min(width, dx));
       setSwipeDragX(clamped);
     } else {
-      // Gentle rubber-band at edges
-      const clamped = Math.max(-22, Math.min(22, dx * 0.14));
+      // Gentle rubber-band only at the outer boundaries (left of Players / right of Log)
+      const clamped = Math.max(-44, Math.min(44, dx * 0.22));
       setSwipeDragX(clamped);
     }
   };
@@ -221,20 +224,30 @@ export function App() {
   const handleMainTouchEnd = (e: TouchEvent<HTMLElement>) => {
     const start = swipeStartRef.current;
     swipeStartRef.current = null;
+
+    if (!start || start.axis !== 'h' || e.changedTouches.length !== 1) {
+      setIsSwipingTab(false);
+      setSwipeDragX(0);
+      return;
+    }
+
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dt = performance.now() - start.time;
+    const width = mainRef.current?.clientWidth || 390;
+    const passedDistance = Math.abs(dx) >= width * 0.22;
+    const fastFlick = Math.abs(dx) >= 34 && dt < 240;
+
     setIsSwipingTab(false);
     setSwipeDragX(0);
 
-    if (!start || start.axis !== 'h' || e.changedTouches.length !== 1) return;
-    const dx = e.changedTouches[0].clientX - start.x;
-    if (Math.abs(dx) < 56) return;
+    if (!passedDistance && !fastFlick) return;
 
-    const idx = tabOrder.indexOf(activeTab);
-    if (dx < 0 && idx < tabOrder.length - 1) {
+    if (dx < 0 && activeTabIndex < tabOrder.length - 1) {
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8);
-      handleChangeTab(tabOrder[idx + 1]);
-    } else if (dx > 0 && idx > 0) {
+      handleChangeTab(tabOrder[activeTabIndex + 1]);
+    } else if (dx > 0 && activeTabIndex > 0) {
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8);
-      handleChangeTab(tabOrder[idx - 1]);
+      handleChangeTab(tabOrder[activeTabIndex - 1]);
     }
   };
 
@@ -243,6 +256,9 @@ export function App() {
     setIsSwipingTab(false);
     setSwipeDragX(0);
   };
+
+  const carouselWidth = mainRef.current?.clientWidth || 390;
+  const swipeProgress = isSwipingTab ? -swipeDragX / carouselWidth : 0;
 
   useEffect(() => {
     return () => {
@@ -288,58 +304,31 @@ export function App() {
         />
 
         <main
+          ref={mainRef}
           className="relative flex-1 overflow-x-clip pb-36 touch-pan-y"
           onTouchStart={handleMainTouchStart}
           onTouchMove={handleMainTouchMove}
           onTouchEnd={handleMainTouchEnd}
           onTouchCancel={handleMainTouchCancel}
         >
-          {/* Edge Swipe Peek Pill — shows target tab while dragging horizontally */}
-          {isSwipingTab && Math.abs(swipeDragX) > 14 && (() => {
-            const idx = tabOrder.indexOf(activeTab);
-            const targetTab =
-              swipeDragX < 0 ? tabOrder[idx + 1] : swipeDragX > 0 ? tabOrder[idx - 1] : undefined;
-            if (!targetTab) return null;
-            const ready = Math.abs(swipeDragX) >= 24;
-            const fromRight = swipeDragX < 0;
-            return (
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none fixed top-1/2 z-40 flex -translate-y-1/2 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-lg transition-colors ${
-                  fromRight ? 'right-3' : 'left-3'
-                }`}
-                style={{
-                  backgroundColor: ready ? theme.colors.accentGoldStrong : 'rgba(36, 36, 40, 0.94)',
-                  borderColor: ready ? theme.colors.accentGold : 'rgba(255, 255, 255, 0.16)',
-                  color: ready ? '#18181a' : '#edeae4',
-                }}
-              >
-                {!fromRight && <ChevronLeft className="h-3.5 w-3.5" />}
-                <span>{tabLabels[targetTab]}</span>
-                {fromRight && <ChevronRight className="h-3.5 w-3.5" />}
-              </div>
-            );
-          })()}
-
+          {/* True 3-Pane Continuous Horizontal Carousel */}
           <div
+            className="flex items-start will-change-transform"
             style={{
-              transform: swipeDragX !== 0 ? `translateX(${swipeDragX}px)` : undefined,
+              transform: `translate3d(calc(${-activeTabIndex * 100}% + ${swipeDragX}px), 0, 0)`,
               transition: isSwipingTab
                 ? 'none'
-                : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+                : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             <div
-              key={activeTab}
-              className={
-                tabDirection === 'right'
-                  ? 'animate-tab-from-right'
-                  : tabDirection === 'left'
-                  ? 'animate-tab-from-left'
-                  : 'animate-tab-in'
-              }
+              aria-hidden={activeTab !== 'players'}
+              className={`w-full flex-none ${
+                activeTab !== 'players'
+                  ? 'pointer-events-none max-h-[calc(100dvh-160px)] overflow-hidden'
+                  : ''
+              }`}
             >
-            {activeTab === 'players' && (
               <PlayersView
                 theme={theme}
                 gameState={gameState}
@@ -347,9 +336,16 @@ export function App() {
                 onToggleActiveOnly={() => setActiveOnly((prev) => !prev)}
                 onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
               />
-            )}
+            </div>
 
-            {activeTab === 'pieces' && (
+            <div
+              aria-hidden={activeTab !== 'pieces'}
+              className={`w-full flex-none ${
+                activeTab !== 'pieces'
+                  ? 'pointer-events-none max-h-[calc(100dvh-160px)] overflow-hidden'
+                  : ''
+              }`}
+            >
               <PiecesView
                 theme={theme}
                 gameState={gameState}
@@ -357,18 +353,25 @@ export function App() {
                 onToggleActiveOnly={() => setActiveOnly((prev) => !prev)}
                 onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
               />
-            )}
+            </div>
 
-            {activeTab === 'log' && (
+            <div
+              aria-hidden={activeTab !== 'log'}
+              className={`w-full flex-none ${
+                activeTab !== 'log'
+                  ? 'pointer-events-none max-h-[calc(100dvh-160px)] overflow-hidden'
+                  : ''
+              }`}
+            >
               <LogView
                 theme={theme}
                 beats={beats}
                 gameState={gameState}
                 explainers={explainersMap}
+                isActive={activeTab === 'log'}
                 onOpenRules={(gameId) => setActiveRulesGameId(gameId)}
                 onSelectPlayer={(entry) => setSelectedPlayerId(entry.player.id)}
               />
-            )}
             </div>
           </div>
         </main>
@@ -433,6 +436,7 @@ export function App() {
         <BottomNavBar
           theme={theme}
           activeTab={activeTab}
+          swipeProgress={swipeProgress}
           beats={beats}
           selectedBeatIndex={gameState.selectedBeatIndex}
           onChangeTab={handleChangeTab}

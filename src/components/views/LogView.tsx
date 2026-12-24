@@ -18,6 +18,7 @@ interface LogViewProps {
   beats: EpisodeBeat[];
   gameState: DerivedGameState;
   explainers: Record<string, GameExplainer>;
+  isActive?: boolean;
   onOpenRules: (gameId: string) => void;
   onSelectPlayer: (playerState: DerivedPlayerState) => void;
 }
@@ -27,6 +28,7 @@ export function LogView({
   beats,
   gameState,
   explainers,
+  isActive = true,
   onOpenRules,
   onSelectPlayer,
 }: LogViewProps) {
@@ -39,9 +41,11 @@ export function LogView({
   useEffect(() => {
     if (prevBeatIndexRef.current !== gameState.selectedBeatIndex) {
       prevBeatIndexRef.current = gameState.selectedBeatIndex;
-      activeBeatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (isActive) {
+        activeBeatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
-  }, [gameState.selectedBeatIndex]);
+  }, [gameState.selectedBeatIndex, isActive]);
 
   const visibleBeats = beats
     .slice(0, gameState.selectedBeatIndex + 1)
