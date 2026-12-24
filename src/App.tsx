@@ -12,6 +12,7 @@ import { PlayersView } from './components/views/PlayersView';
 import { dataRepository } from './data/dataRepository';
 import { deriveGameState } from './engine/deriveGameState';
 import { usePersistedState } from './hooks/usePersistedState';
+import { useWatchParty } from './hooks/useWatchParty';
 import type { ActiveTab, RulesDepthMode } from './types/models';
 import { parseSyncUrlParams } from './utils/syncTimecodes';
 
@@ -43,17 +44,37 @@ export function App() {
   const [activeRulesGameId, setActiveRulesGameId] = useState<string | null>(null);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
 
-  // Hydrate from Watch-Party URL param (?beat=X) on first load
-  useEffect(() => {
-    const parsed = parseSyncUrlParams(beats.length);
-    if (parsed && typeof parsed.beatIndex === 'number') {
-      setSelectedBeatIndex(parsed.beatIndex);
-    }
-  }, [beats.length, setSelectedBeatIndex]);
-
   // P0 Undo Jump toast state for forward beat leaps
   const [undoTargetIndex, setUndoTargetIndex] = useState<number | null>(null);
   const undoTimerRef = useRef<number | null>(null);
+
+  const handleRemoteBeatChange = useCallback(
+    (remoteBeatIndex: number) => {
+      setUndoTargetIndex(null);
+      setSelectedBeatIndex(remoteBeatIndex);
+    },
+    [setSelectedBeatIndex]
+  );
+
+  const watchParty = useWatchParty({
+    currentBeatIndex: selectedBeatIndex,
+    totalBeats: beats.length,
+    onRemoteBeatChange: handleRemoteBeatChange,
+  });
+
+  // Hydrate from Watch-Party URL params (?room=CODE or ?beat=X) once on first load
+  const hydratedUrlRef = useRef(false);
+  useEffect(() => {
+    if (hydratedUrlRef.current) return;
+    hydratedUrlRef.current = true;
+    const parsed = parseSyncUrlParams(beats.length);
+    if (!parsed) return;
+    if (parsed.roomCode) {
+      void watchParty.joinRoom(parsed.roomCode);
+    } else if (typeof parsed.beatIndex === 'number') {
+      setSelectedBeatIndex(parsed.beatIndex);
+    }
+  }, [beats.length, setSelectedBeatIndex, watchParty]);
 
   const handleSelectBeat = useCallback(
     (nextIndex: number) => {
@@ -68,8 +89,15 @@ export function App() {
         setUndoTargetIndex(null);
       }
       setSelectedBeatIndex(nextIndex);
+
+      if (watchParty.mode === 'host') {
+        watchParty.broadcastBeat(nextIndex);
+      } else if (watchParty.mode === 'guest' && watchParty.followHost) {
+        // Guest manually stepped away — pause auto-follow so polling doesn't yank them back
+        watchParty.setFollowHost(false);
+      }
     },
-    [selectedBeatIndex, setSelectedBeatIndex]
+    [selectedBeatIndex, setSelectedBeatIndex, watchParty]
   );
 
   const handleChangeTab = useCallback((tab: ActiveTab) => {
@@ -142,6 +170,7 @@ export function App() {
           selectedBeatIndex={gameState.selectedBeatIndex}
           players={gameState.players}
           currentGame={currentBeatGame}
+          watchParty={watchParty}
           onOpenRules={(gameId) => setActiveRulesGameId(gameId)}
           onOpenWatchParty={() => setSyncModalOpen(true)}
           onJumpToPieces={() => handleChangeTab('pieces')}
@@ -200,6 +229,9 @@ export function App() {
               type="button"
               onClick={() => {
                 setSelectedBeatIndex(undoTargetIndex);
+                if (watchParty.mode === 'host') {
+                  watchParty.broadcastBeat(undoTargetIndex);
+                }
                 setUndoTargetIndex(null);
               }}
               className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-lg bg-[#ebb74e]/15 px-3 text-xs font-bold text-[#f2d7a1] hover:bg-[#ebb74e]/25"
@@ -234,6 +266,7 @@ export function App() {
           theme={theme}
           beats={beats}
           selectedBeatIndex={gameState.selectedBeatIndex}
+          watchParty={watchParty}
           onJumpToBeat={handleSelectBeat}
           onClose={() => setSyncModalOpen(false)}
         />

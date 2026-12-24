@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, ChevronDown, ChevronUp, QrCode } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, QrCode, Users } from 'lucide-react';
+import type { WatchPartyController } from '../../hooks/useWatchParty';
 import type {
   DerivedPlayerState,
   EpisodeBeat,
@@ -14,6 +15,7 @@ interface ChapterBeatBarProps {
   selectedBeatIndex: number;
   players: DerivedPlayerState[];
   currentGame?: GameExplainer;
+  watchParty: WatchPartyController;
   onOpenRules: (gameId: string) => void;
   onOpenWatchParty: () => void;
   onJumpToPieces: () => void;
@@ -30,6 +32,7 @@ export function ChapterBeatBar({
   selectedBeatIndex,
   players,
   currentGame,
+  watchParty,
   onOpenRules,
   onOpenWatchParty,
   onJumpToPieces,
@@ -163,15 +166,34 @@ export function ChapterBeatBar({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onOpenWatchParty}
-            aria-label="Open Watch Party QR and Episode Jump"
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3.5 text-[13px] font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
-          >
-            <QrCode className="h-3.5 w-3.5" style={{ color: theme.colors.accentGold }} />
-            <span>Sync</span>
-          </button>
+          {watchParty.mode !== 'idle' && watchParty.roomCode ? (
+            <button
+              type="button"
+              onClick={onOpenWatchParty}
+              aria-label={`Live watch-party room ${watchParty.roomCode} with ${watchParty.watcherCount} watching`}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 text-[12px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25 active:scale-95"
+            >
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              <span className="tracking-wide">{watchParty.roomCode}</span>
+              <span className="inline-flex items-center gap-0.5 text-emerald-300/85">
+                <Users className="h-3 w-3" />
+                {watchParty.watcherCount}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenWatchParty}
+              aria-label="Open Watch Party QR and Episode Jump"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3.5 text-[13px] font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
+            >
+              <QrCode className="h-3.5 w-3.5" style={{ color: theme.colors.accentGold }} />
+              <span>Sync</span>
+            </button>
+          )}
         </div>
       </div>
 

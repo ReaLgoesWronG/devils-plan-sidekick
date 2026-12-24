@@ -1,8 +1,24 @@
-import { useEffect, useState } from 'react';
-import { Check, Compass, Copy, Lock, QrCode, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  Check,
+  Compass,
+  Copy,
+  Loader2,
+  Lock,
+  LogOut,
+  QrCode,
+  Radio,
+  Users,
+  X,
+} from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import type { WatchPartyController } from '../../hooks/useWatchParty';
 import type { EpisodeBeat, ShowTheme } from '../../types/models';
-import { buildSyncShareUrl, getUniqueEpisodes } from '../../utils/syncTimecodes';
+import {
+  buildRoomShareUrl,
+  buildSyncShareUrl,
+  getUniqueEpisodes,
+} from '../../utils/syncTimecodes';
 import { BottomSheet } from './BottomSheet';
 
 interface SyncWatchPartyModalProps {
@@ -10,6 +26,7 @@ interface SyncWatchPartyModalProps {
   theme: ShowTheme;
   beats: EpisodeBeat[];
   selectedBeatIndex: number;
+  watchParty: WatchPartyController;
   onJumpToBeat: (index: number) => void;
   onClose: () => void;
 }
@@ -19,6 +36,7 @@ export function SyncWatchPartyModal({
   theme,
   beats,
   selectedBeatIndex,
+  watchParty,
   onJumpToBeat,
   onClose,
 }: SyncWatchPartyModalProps) {
@@ -26,12 +44,19 @@ export function SyncWatchPartyModal({
   const [activeSubTab, setActiveSubTab] = useState<'episode' | 'share'>('episode');
   const [selectedEp, setSelectedEp] = useState<number>(currentBeat.episodeNumber);
   const [copied, setCopied] = useState(false);
+  const [joinCodeInput, setJoinCodeInput] = useState('');
+  const [showStaticQr, setShowStaticQr] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setSelectedEp(currentBeat.episodeNumber);
       setCopied(false);
+      watchParty.clearError();
+      if (watchParty.mode !== 'idle') {
+        setActiveSubTab('share');
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, currentBeat.episodeNumber]);
 
   const episodes = getUniqueEpisodes(beats);
@@ -39,7 +64,14 @@ export function SyncWatchPartyModal({
     .map((beat, index) => ({ beat, index }))
     .filter((item) => item.beat.episodeNumber === selectedEp);
 
-  const shareUrl = buildSyncShareUrl(selectedBeatIndex);
+  const isLive = watchParty.mode !== 'idle' && Boolean(watchParty.roomCode);
+  const shareUrl =
+    isLive && watchParty.roomCode
+      ? buildRoomShareUrl(watchParty.roomCode, selectedBeatIndex)
+      : buildSyncShareUrl(selectedBeatIndex);
+
+  const hostBeat =
+    watchParty.hostBeatIndex !== null ? beats[watchParty.hostBeatIndex] : undefined;
 
   const handleCopyLink = async () => {
     try {
@@ -55,6 +87,14 @@ export function SyncWatchPartyModal({
       document.body.removeChild(input);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
+  const handleJoinSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const ok = await watchParty.joinRoom(joinCodeInput);
+    if (ok) {
+      setJoinCodeInput('');
     }
   };
 
@@ -75,7 +115,7 @@ export function SyncWatchPartyModal({
             Sync &amp; Watch Party
           </h2>
           <p className="text-xs text-white/60">
-            Jump to your exact episode moment or share a spoiler-safe link
+            Jump to your exact episode moment or sync live with friends
           </p>
         </div>
         <button
@@ -114,8 +154,12 @@ export function SyncWatchPartyModal({
               color: activeSubTab === 'share' ? '#18181a' : 'rgba(237, 234, 228, 0.72)',
             }}
           >
-            <QrCode className="h-3.5 w-3.5" />
-            Watch Party QR
+            {isLive ? (
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            ) : (
+              <QrCode className="h-3.5 w-3.5" />
+            )}
+            {isLive ? `Live · ${watchParty.roomCode}` : 'Watch Party'}
           </button>
         </div>
       </div>
@@ -213,29 +257,84 @@ export function SyncWatchPartyModal({
               </div>
             </div>
           </div>
-        ) : (
+        ) : isLive && watchParty.roomCode ? (
+          /* Active Live Watch-Party Room */
           <div className="flex flex-col items-center space-y-4 text-center">
-            <div className="rounded-xl border border-white/15 bg-white p-4">
+            {/* Live Status Card */}
+            <div className="w-full rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                    {watchParty.mode === 'host' ? 'Hosting Live Room' : 'Joined Live Room'}
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
+                  <Users className="h-3.5 w-3.5" />
+                  {watchParty.watcherCount} watching
+                </span>
+              </div>
+
+              <div className="mt-2 flex items-baseline justify-between gap-2">
+                <p className="font-num text-2xl font-bold tracking-[0.18em] text-[#edeae4]">
+                  {watchParty.roomCode}
+                </p>
+                <p className="text-xs text-white/65">
+                  {watchParty.mode === 'host'
+                    ? 'Your beat steps sync everyone live'
+                    : watchParty.followHost
+                    ? 'Auto-following host'
+                    : 'Paused (browsing solo)'}
+                </p>
+              </div>
+            </div>
+
+            {/* Guest Follow-Host Toggle */}
+            {watchParty.mode === 'guest' && (
+              <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-left">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#edeae4]">Follow Host</p>
+                  <p className="truncate text-xs text-white/60">
+                    {watchParty.followHost
+                      ? 'Automatically advances with the host'
+                      : hostBeat
+                      ? `Host is at Day ${hostBeat.dayNumber} • ${hostBeat.spoilerSafeTitle}`
+                      : 'Toggle on to snap back to host'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={watchParty.followHost}
+                  onClick={() => watchParty.setFollowHost(!watchParty.followHost)}
+                  className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors"
+                  style={{
+                    backgroundColor: watchParty.followHost
+                      ? '#10b981'
+                      : 'rgba(255, 255, 255, 0.16)',
+                  }}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                      watchParty.followHost ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
+
+            {/* Scannable Live Room QR */}
+            <div className="rounded-xl border border-white/15 bg-white p-3.5">
               <QRCodeSVG
                 value={shareUrl}
-                size={188}
+                size={172}
                 bgColor="#ffffff"
                 fgColor="#18181a"
                 level="M"
               />
-            </div>
-
-            <div className="space-y-1">
-              <p className="font-serif-display text-base font-semibold text-[#edeae4]">
-                Scan to join at Day {currentBeat.dayNumber} • Ep. {currentBeat.episodeNumber}
-              </p>
-              <p className="text-xs text-white/65">
-                Opens directly to{' '}
-                <span style={{ color: theme.colors.accentGold }}>
-                  {currentBeat.spoilerSafeTitle}
-                </span>{' '}
-                with zero future spoilers.
-              </p>
             </div>
 
             <button
@@ -247,19 +346,151 @@ export function SyncWatchPartyModal({
               {copied ? (
                 <>
                   <Check className="h-4 w-4" />
-                  Copied Sync Link
+                  Copied Live Room Link
                 </>
               ) : (
                 <>
                   <Copy className="h-4 w-4" />
-                  Copy Discord Watch-Party Link
+                  Copy Live Watch-Party Link
                 </>
               )}
             </button>
 
-            <p className="w-full truncate rounded-lg border border-white/10 bg-black/35 px-3 py-2 text-xs text-white/60">
-              {shareUrl}
-            </p>
+            <button
+              type="button"
+              onClick={() => void watchParty.leaveRoom()}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-4 text-xs font-semibold text-white/75 transition-colors hover:bg-white/10 active:scale-[0.99]"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              {watchParty.mode === 'host' ? 'End Live Room' : 'Leave Live Room'}
+            </button>
+          </div>
+        ) : (
+          /* Idle: Start or Join a Live Room + Static QR Fallback */
+          <div className="space-y-4">
+            {/* Live Watch Party Card */}
+            <div className="space-y-3.5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+              <div className="flex items-start gap-3">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: 'rgba(235, 183, 78, 0.16)' }}
+                >
+                  <Radio className="h-5 w-5" style={{ color: theme.colors.accentGold }} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-serif-display text-base font-semibold text-[#edeae4]">
+                    Live Watch-Party Room
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-white/65">
+                    One host steps through beats while everyone&apos;s phones stay synced live — zero
+                    spoilers, zero drift.
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={watchParty.isLoading}
+                onClick={() => void watchParty.createRoom(selectedBeatIndex)}
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-[#18181a] transition-colors hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+                style={{ backgroundColor: theme.colors.accentGoldStrong }}
+              >
+                {watchParty.isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Radio className="h-4 w-4" />
+                )}
+                Start Live Room (Host)
+              </button>
+
+              <div className="flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/10" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-white/45">
+                  or join with code
+                </span>
+                <div className="h-px flex-1 bg-white/10" />
+              </div>
+
+              <form onSubmit={handleJoinSubmit} className="flex gap-2">
+                <input
+                  type="text"
+                  value={joinCodeInput}
+                  onChange={(e) => {
+                    setJoinCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+                    if (watchParty.error) watchParty.clearError();
+                  }}
+                  maxLength={6}
+                  placeholder="Room code (e.g. DP7K)"
+                  aria-label="4-letter room code"
+                  className="min-h-[48px] min-w-0 flex-1 rounded-xl border border-white/12 bg-black/35 px-3.5 text-sm font-semibold tracking-widest text-[#edeae4] placeholder:font-normal placeholder:tracking-normal placeholder:text-white/40 focus:border-[#ebb74e] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={watchParty.isLoading || joinCodeInput.trim().length < 3}
+                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 px-5 text-sm font-semibold text-[#edeae4] transition-colors hover:bg-white/15 active:scale-95 disabled:opacity-45"
+                >
+                  Join
+                </button>
+              </form>
+
+              {watchParty.error && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-[#ff7584]/30 bg-[#440e14]/70 px-3 py-2 text-xs text-[#ff9aa6]"
+                >
+                  {watchParty.error}
+                </p>
+              )}
+            </div>
+
+            {/* Static Snapshot QR Fallback */}
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+              <button
+                type="button"
+                onClick={() => setShowStaticQr((prev) => !prev)}
+                className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <QrCode className="h-4 w-4 text-white/60" />
+                  <span className="text-xs font-semibold text-white/80">
+                    Static Snapshot Link (Day {currentBeat.dayNumber} • Ep.{' '}
+                    {currentBeat.episodeNumber})
+                  </span>
+                </div>
+                <span className="text-xs text-white/50">{showStaticQr ? 'Hide' : 'Show QR'}</span>
+              </button>
+
+              {showStaticQr && (
+                <div className="mt-3 flex flex-col items-center space-y-3 border-t border-white/10 pt-3.5 text-center">
+                  <div className="rounded-xl border border-white/15 bg-white p-3">
+                    <QRCodeSVG
+                      value={shareUrl}
+                      size={156}
+                      bgColor="#ffffff"
+                      fgColor="#18181a"
+                      level="M"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-white/12 bg-white/[0.07] px-4 text-xs font-semibold text-[#edeae4] hover:bg-white/12"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        Copied Snapshot Link
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy Static Beat Link
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
