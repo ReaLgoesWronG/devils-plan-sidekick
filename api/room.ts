@@ -5,11 +5,13 @@ interface RoomState {
   hostToken: string;
   beatIndex: number;
   updatedAt: number;
-  watchers: Record<string, number>;
 }
 
+type WatcherMap = Record<string, number>;
+
 const ROOM_TTL_SECONDS = 6 * 60 * 60; // 6 hours
-const WATCHER_STALE_MS = 25_000;
+const WATCHER_STALE_MS = 30_000;
+const WATCHER_WRITE_THROTTLE_MS = 10_000;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function generateRoomCode(): string {
@@ -28,8 +30,8 @@ function normalizeCode(raw: string | null | undefined): string {
   return (raw ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 }
 
-function pruneWatchers(watchers: Record<string, number>, now: number): Record<string, number> {
-  const active: Record<string, number> = {};
+function pruneWatchers(watchers: WatcherMap, now: number): WatcherMap {
+  const active: WatcherMap = {};
   for (const [id, lastSeen] of Object.entries(watchers)) {
     if (now - lastSeen <= WATCHER_STALE_MS) {
       active[id] = lastSeen;
@@ -38,12 +40,16 @@ function pruneWatchers(watchers: Record<string, number>, now: number): Record<st
   return active;
 }
 
-function publicRoomResponse(room: RoomState, includeHostToken = false) {
+function publicRoomResponse(
+  room: RoomState,
+  watchers: WatcherMap,
+  includeHostToken = false
+) {
   return {
     code: room.code,
     beatIndex: room.beatIndex,
     updatedAt: room.updatedAt,
-    watcherCount: Math.max(1, Object.keys(room.watchers).length),
+    watcherCount: Math.max(1, Object.keys(watchers).length),
     ...(includeHostToken ? { hostToken: room.hostToken } : {}),
   };
 }
@@ -74,6 +80,20 @@ async function writeRoom(room: RoomState): Promise<void> {
   });
 }
 
+async function readWatchers(code: string): Promise<WatcherMap> {
+  const value = await roomCache.get(`watchers:${code}`);
+  if (!value || typeof value !== 'object') return {};
+  return value as WatcherMap;
+}
+
+async function writeWatchers(code: string, watchers: WatcherMap): Promise<void> {
+  await roomCache.set(`watchers:${code}`, watchers, {
+    ttl: ROOM_TTL_SECONDS,
+    tags: [`room:${code}`],
+    name: `watchparty-watchers-${code}`,
+  });
+}
+
 export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
@@ -84,21 +104,31 @@ export async function GET(request: Request): Promise<Response> {
       return jsonResponse({ error: 'Missing room code' }, 400);
     }
 
-    const room = await readRoom(code);
+    const [room, rawWatchers] = await Promise.all([readRoom(code), readWatchers(code)]);
     if (!room) {
       return jsonResponse({ error: 'Room not found or expired' }, 404);
     }
 
     const now = Date.now();
-    const watchers = pruneWatchers(room.watchers ?? {}, now);
+    const prevLastSeen = clientId ? rawWatchers[clientId] : undefined;
+    const watchers = pruneWatchers(rawWatchers, now);
+    const hadStaleEntries = Object.keys(watchers).length !== Object.keys(rawWatchers).length;
+
+    let shouldWriteWatchers = hadStaleEntries;
     if (clientId) {
-      watchers[clientId] = now;
+      if (!prevLastSeen || now - prevLastSeen >= WATCHER_WRITE_THROTTLE_MS) {
+        watchers[clientId] = now;
+        shouldWriteWatchers = true;
+      } else {
+        watchers[clientId] = prevLastSeen;
+      }
     }
 
-    const updated: RoomState = { ...room, watchers };
-    await writeRoom(updated);
+    if (shouldWriteWatchers) {
+      await writeWatchers(code, watchers);
+    }
 
-    return jsonResponse(publicRoomResponse(updated));
+    return jsonResponse(publicRoomResponse(room, watchers));
   } catch (err) {
     console.error('[api/room] GET failed:', err);
     return jsonResponse({ error: 'Failed to read watch-party room' }, 500);
@@ -121,7 +151,6 @@ export async function POST(request: Request): Promise<Response> {
 
     if (action === 'create') {
       const beatIndex = Math.max(0, Math.floor(Number(body.beatIndex ?? 0)));
-      // Pick a fresh 4-letter code
       let code = generateRoomCode();
       for (let attempt = 0; attempt < 4; attempt++) {
         const existing = await readRoom(code);
@@ -134,10 +163,10 @@ export async function POST(request: Request): Promise<Response> {
         hostToken: generateToken(),
         beatIndex,
         updatedAt: now,
-        watchers: { [clientId]: now },
       };
-      await writeRoom(room);
-      return jsonResponse(publicRoomResponse(room, true), 201);
+      const watchers: WatcherMap = { [clientId]: now };
+      await Promise.all([writeRoom(room), writeWatchers(code, watchers)]);
+      return jsonResponse(publicRoomResponse(room, watchers, true), 201);
     }
 
     const code = normalizeCode(body.code);
@@ -145,7 +174,7 @@ export async function POST(request: Request): Promise<Response> {
       return jsonResponse({ error: 'Missing room code' }, 400);
     }
 
-    const room = await readRoom(code);
+    const [room, rawWatchers] = await Promise.all([readRoom(code), readWatchers(code)]);
     if (!room) {
       return jsonResponse({ error: 'Room not found or expired' }, 404);
     }
@@ -160,24 +189,22 @@ export async function POST(request: Request): Promise<Response> {
           ? Math.max(0, Math.floor(body.beatIndex))
           : room.beatIndex;
 
-      const watchers = pruneWatchers(room.watchers ?? {}, now);
-      watchers[clientId] = now;
-
       const updated: RoomState = {
         ...room,
         beatIndex,
         updatedAt: now,
-        watchers,
       };
-      await writeRoom(updated);
-      return jsonResponse(publicRoomResponse(updated));
+      const watchers = pruneWatchers(rawWatchers, now);
+      watchers[clientId] = now;
+
+      await Promise.all([writeRoom(updated), writeWatchers(code, watchers)]);
+      return jsonResponse(publicRoomResponse(updated, watchers));
     }
 
     if (action === 'leave') {
-      const watchers = pruneWatchers(room.watchers ?? {}, now);
+      const watchers = pruneWatchers(rawWatchers, now);
       delete watchers[clientId];
-      const updated: RoomState = { ...room, watchers };
-      await writeRoom(updated);
+      await writeWatchers(code, watchers);
       return jsonResponse({ ok: true });
     }
 
