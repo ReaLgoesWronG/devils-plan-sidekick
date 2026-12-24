@@ -132,14 +132,14 @@ export function ChapterBeatBar({
       )}
 
       {/* Compact Utility Row */}
-      <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-2">
+      <div className="flex items-center justify-between gap-2 px-3 pt-0.5 pb-1.5">
         <button
           type="button"
           onClick={() => {
             setRecapOpen((prev) => !prev);
             setRadarOpen(false);
           }}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full bg-white/[0.06] px-3.5 text-[13px] font-medium text-[#edeae4]/90 transition-colors hover:bg-white/10 active:scale-[0.97]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full px-2 text-[13px] font-medium text-[#edeae4]/85 transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
           aria-expanded={recapOpen}
         >
           <span>Recap</span>
@@ -171,14 +171,19 @@ export function ChapterBeatBar({
               type="button"
               onClick={onOpenWatchParty}
               aria-label={`Live watch-party room ${watchParty.roomCode} with ${watchParty.watcherCount} watching`}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 text-[12px] font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25 active:scale-95"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors hover:brightness-110 active:scale-95"
+              style={{
+                backgroundColor: 'rgba(99, 209, 73, 0.14)',
+                borderColor: 'rgba(99, 209, 73, 0.38)',
+                color: '#c9f5be',
+              }}
             >
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: theme.colors.statusGain }}
+              />
               <span className="tracking-wide">{watchParty.roomCode}</span>
-              <span className="inline-flex items-center gap-0.5 text-emerald-300/85">
+              <span className="inline-flex items-center gap-0.5 opacity-85">
                 <Users className="h-3 w-3" />
                 {watchParty.watcherCount}
               </span>
@@ -188,7 +193,7 @@ export function ChapterBeatBar({
               type="button"
               onClick={onOpenWatchParty}
               aria-label="Open Watch Party QR and Episode Jump"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3.5 text-[13px] font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/[0.09] bg-white/[0.06] px-3.5 text-[13px] font-semibold text-[#edeae4] transition-colors hover:bg-white/10 active:scale-95"
             >
               <QrCode className="h-3.5 w-3.5" style={{ color: theme.colors.accentGold }} />
               <span>Sync</span>

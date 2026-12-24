@@ -23,8 +23,8 @@ export function PlayersView({
     : gameState.players;
 
   return (
-    <section className="px-2.5 pt-2.5 pb-4" aria-label="Players list">
-      <div className="mb-2 flex items-center justify-between px-1">
+    <section className="px-2.5 pt-2 pb-4" aria-label="Players list">
+      <div className="mb-1.5 flex items-center justify-between px-1">
         <p className="text-[13px] text-white/65">
           <span className="font-semibold text-[#edeae4]">{gameState.remainingPlayerCount}</span> of{' '}
           {gameState.players.length} in play
@@ -68,10 +68,10 @@ export function PlayersView({
               key={player.id}
               type="button"
               onClick={() => onSelectPlayer(entry)}
-              className={`card-sheen group flex min-h-[116px] w-full items-center gap-4 rounded-[10px] border p-4 text-left transition-transform duration-150 active:scale-[0.975] hover:border-white/15 ${
+              className={`card-sheen group flex min-h-[108px] w-full items-center gap-3.5 rounded-[10px] border p-3.5 text-left transition-transform duration-150 active:scale-[0.975] hover:border-white/12 ${
                 isChampion
                   ? 'animate-champion-glow border-[#ebb74e]/75'
-                  : 'border-white/[0.06]'
+                  : 'border-white/[0.04]'
               }`}
               style={{
                 backgroundColor: isEliminated
@@ -159,7 +159,7 @@ export function PlayersView({
 
                     {isChampion && (
                       <span
-                        className="inline-flex items-center gap-1 rounded-full border border-[#ebb74e]/55 bg-[#ebb74e]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#ebb74e]/55 bg-[#ebb74e]/15 px-2 py-0.5 text-[11px] font-bold tracking-wide uppercase"
                         style={{ color: theme.colors.accentGold }}
                       >
                         <Crown className="h-3 w-3" />
@@ -168,7 +168,7 @@ export function PlayersView({
                     )}
 
                     {inPrison && !isEliminated && !isChampion && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#edeae4] uppercase">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#edeae4] uppercase">
                         <PrisonBarsIcon className="h-3 w-3" />
                         Prison
                       </span>
@@ -176,7 +176,7 @@ export function PlayersView({
 
                     {isEliminated && (
                       <span
-                        className="inline-flex items-center rounded-full border border-[#ff7584]/35 px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase"
+                        className="inline-flex items-center rounded-full border border-[#ff7584]/35 px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase"
                         style={{
                           backgroundColor: theme.colors.statusEliminatedPillBg,
                           color: theme.colors.statusEliminated,

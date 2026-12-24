@@ -155,7 +155,13 @@ export function SyncWatchPartyModal({
             }}
           >
             {isLive ? (
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{
+                  backgroundColor:
+                    activeSubTab === 'share' ? '#18181a' : theme.colors.statusGain,
+                }}
+              />
             ) : (
               <QrCode className="h-3.5 w-3.5" />
             )}
@@ -261,18 +267,24 @@ export function SyncWatchPartyModal({
           /* Active Live Watch-Party Room */
           <div className="flex flex-col items-center space-y-4 text-center">
             {/* Live Status Card */}
-            <div className="w-full rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3.5 text-left">
+            <div
+              className="w-full rounded-xl border p-3.5 text-left"
+              style={{
+                backgroundColor: 'rgba(99, 209, 73, 0.10)',
+                borderColor: 'rgba(99, 209, 73, 0.32)',
+              }}
+            >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="relative flex h-2.5 w-2.5 shrink-0">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                  </span>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                    {watchParty.mode === 'host' ? 'Hosting Live Room' : 'Joined Live Room'}
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: theme.colors.statusGain }}
+                  />
+                  <span className="text-[13px] font-semibold text-[#c9f5be]">
+                    {watchParty.mode === 'host' ? 'Hosting live room' : 'Joined live room'}
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-black/30 px-2.5 py-0.5 text-xs font-semibold text-[#c9f5be]">
                   <Users className="h-3.5 w-3.5" />
                   {watchParty.watcherCount} watching
                 </span>
@@ -313,13 +325,15 @@ export function SyncWatchPartyModal({
                   className="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors"
                   style={{
                     backgroundColor: watchParty.followHost
-                      ? '#10b981'
+                      ? theme.colors.statusGain
                       : 'rgba(255, 255, 255, 0.16)',
                   }}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-                      watchParty.followHost ? 'translate-x-6' : 'translate-x-1'
+                    className={`inline-block h-5 w-5 transform rounded-full transition-transform ${
+                      watchParty.followHost
+                        ? 'translate-x-6 bg-[#18181a]'
+                        : 'translate-x-1 bg-white'
                     }`}
                   />
                 </button>
@@ -478,7 +492,10 @@ export function SyncWatchPartyModal({
                   >
                     {copied ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <Check
+                          className="h-3.5 w-3.5"
+                          style={{ color: theme.colors.statusGain }}
+                        />
                         Copied Snapshot Link
                       </>
                     ) : (

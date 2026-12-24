@@ -75,7 +75,7 @@ export function PiecesView({
     <section className="px-3 pt-3 pb-4" aria-label="Piece counts and grand prize">
       {/* Current Grand Prize Card with smooth digit roll-up */}
       <div
-        className="mb-3 flex flex-col items-center justify-center gap-1 rounded-[16px] border border-white/[0.08] py-3.5 text-center"
+        className="mb-3 flex flex-col items-center justify-center gap-1 rounded-[16px] border border-white/[0.04] py-3.5 text-center"
         style={{ backgroundColor: theme.colors.bgPotCard }}
       >
         <p className="font-serif-display text-[13px] font-semibold text-[#edeae4]/75">
@@ -138,10 +138,10 @@ export function PiecesView({
               key={player.id}
               type="button"
               onClick={() => onSelectPlayer(entry)}
-              className={`card-sheen relative flex min-h-[178px] flex-col items-center justify-center gap-3 rounded-[10px] border px-3 py-3 text-center transition-transform duration-150 active:scale-[0.975] hover:border-white/15 ${
+              className={`card-sheen relative flex min-h-[178px] flex-col items-center justify-center gap-3 rounded-[10px] border px-3 py-3 text-center transition-transform duration-150 active:scale-[0.975] hover:border-white/12 ${
                 isChampion
                   ? 'animate-champion-glow border-[#ebb74e]/75'
-                  : 'border-white/[0.06]'
+                  : 'border-white/[0.04]'
               }`}
               style={{
                 backgroundColor: isEliminated

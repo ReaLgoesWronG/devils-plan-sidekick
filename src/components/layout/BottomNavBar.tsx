@@ -122,7 +122,7 @@ export function BottomNavBar({
           aria-label="Open chapter beat picker"
           className="flex min-h-[44px] flex-1 flex-col items-center justify-center rounded-xl px-2 py-0.5 text-center transition hover:bg-white/5 active:bg-white/10"
         >
-          <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wide uppercase">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide uppercase">
             <span style={{ color: theme.colors.accentGold }}>
               Day {currentBeat.dayNumber} • Ep. {currentBeat.episodeNumber}
             </span>
